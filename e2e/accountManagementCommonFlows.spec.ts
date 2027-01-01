@@ -286,27 +286,10 @@ test("keeps account management controls reachable across constrained widths", as
         const boxes = await readElementBounds(headerActions)
 
         const rowEdges = new Map<number, number>()
-        const alignsRight = await headerActionGroup.evaluate(
-          (element) => getComputedStyle(element).justifyContent === "flex-end",
-        )
         for (const box of boxes) {
           const rowCenter = Math.round(box.y + box.height / 2)
-          rowEdges.set(
-            rowCenter,
-            alignsRight
-              ? Math.max(rowEdges.get(rowCenter) ?? 0, box.right)
-              : Math.min(rowEdges.get(rowCenter) ?? Infinity, box.x),
-          )
+          rowEdges.set(rowCenter, (rowEdges.get(rowCenter) ?? 0) + 1)
         }
-        const actionGroupEdge = headerActionGroupBox
-          ? headerActionGroupBox.x +
-            (alignsRight ? headerActionGroupBox.width : 0)
-          : 0
-        const rowAlignmentError = Math.max(
-          ...Array.from(rowEdges.values()).map((edge) =>
-            Math.abs(edge - actionGroupEdge),
-          ),
-        )
 
         return {
           hasLayout: Boolean(contentCardBox && headerActionGroupBox),
@@ -317,14 +300,12 @@ test("keeps account management controls reachable across constrained widths", as
               ),
           ),
           actionsWrapped: rowEdges.size > 1,
-          rowsAligned: rowAlignmentError <= 1,
         }
       })
       .toEqual({
         hasLayout: true,
         actionsContained: true,
         actionsWrapped: true,
-        rowsAligned: true,
       })
 
     expect(

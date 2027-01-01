@@ -25,6 +25,6 @@ jobs:
         id: release
         with:
           # 不使用 GITHUB_TOKEN ，从而可以触发其它的Actions
-          token: ${{ secrets.PAT_TOKEN }}
+          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
           # 适配 Node.js 项目
           release-type: node
