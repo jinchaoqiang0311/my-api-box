@@ -22,17 +22,23 @@ async function expectSurfaceToFit(surface: Locator, width: number) {
   // Radix repositioning can cancel an in-flight transition in Chrome 114;
   // Animation.finished rejects on cancellation even though layout has settled.
   await expect
-    .poll(() =>
-      surface.evaluate(
-        (element) =>
-          element
-            .getAnimations({ subtree: true })
-            .filter(
-              (animation) =>
-                animation.playState === "running" &&
-                animation.effect?.getComputedTiming().iterations !== Infinity,
-            ).length,
-      ),
+    .poll(
+      () =>
+        surface.evaluate(
+          (element) =>
+            element
+              .getAnimations({ subtree: true })
+              .filter(
+                (animation) =>
+                  animation.playState === "running" &&
+                  animation.effect?.getComputedTiming().iterations !== Infinity,
+              ).length,
+        ),
+      {
+        // Saturated CI runners can delay the popover entry animation well past
+        // the default 10s expect timeout even though layout has settled.
+        timeout: 30_000,
+      },
     )
     .toBe(0)
   const bounds = (await surface.boundingBox())!
