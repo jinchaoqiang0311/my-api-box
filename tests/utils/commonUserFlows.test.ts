@@ -110,7 +110,7 @@ describe("E2E external route stubs", () => {
       expect.any(Function),
     )
     expect(context.route).toHaveBeenCalledWith(
-      "https://raw.githubusercontent.com/qixing-jk/all-api-hub/main/public/community-resources.v1.json",
+      "https://raw.githubusercontent.com/jinchaoqiang0311/my-api-box/main/public/community-resources.v1.json",
       expect.any(Function),
     )
   })
