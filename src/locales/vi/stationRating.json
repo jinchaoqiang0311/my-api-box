@@ -1,0 +1,17 @@
+{
+  "relayLensSection": {
+    "download": {
+      "button": "Tải xuống",
+      "description": "Cài đặt tiện ích RelayLens để xem xếp hạng trang khi duyệt web.",
+      "linkPending": "Liên kết tải xuống sẽ sớm ra mắt.",
+      "title": "Tải xuống RelayLens"
+    },
+    "linkPending": "Liên kết RelayLens sẽ sớm ra mắt.",
+    "site": {
+      "button": "Mở RelayLens",
+      "description": "Xem xếp hạng và nhận xét của cộng đồng cho các trạm trung chuyển.",
+      "title": "Đánh giá trang RelayLens"
+    },
+    "title": "Đánh giá trang"
+  }
+}

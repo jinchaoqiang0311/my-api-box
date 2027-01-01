@@ -69,7 +69,7 @@ const useWorkingDeployment = () => {
             remaining_quota: 6.5,
             total_quota: 10,
             reset_today: false,
-            expired_at: "2027-01-01T00:00:00",
+      expired_at: "2099-01-01T00:00:00",
           },
         ],
         total: 1,
@@ -155,7 +155,7 @@ describe("rightCodeAccountData", () => {
       amountLimit: 10,
       usedAmount: 3.5,
       remainingAmount: 6.5,
-      expireTime: "2027-01-01T00:00:00",
+        expireTime: "2099-01-01T00:00:00",
       isLongTerm: false,
       isActive: true,
     })

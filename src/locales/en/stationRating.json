@@ -1,0 +1,17 @@
+{
+  "relayLensSection": {
+    "download": {
+      "button": "Download",
+      "description": "Install the RelayLens extension to see station ratings while browsing.",
+      "linkPending": "Download link coming soon.",
+      "title": "Download RelayLens"
+    },
+    "linkPending": "RelayLens link coming soon.",
+    "site": {
+      "button": "Open RelayLens",
+      "description": "Browse community ratings and reviews for relay stations.",
+      "title": "RelayLens Station Ratings"
+    },
+    "title": "Station Ratings"
+  }
+}

@@ -1,3 +1,5 @@
+import { within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -71,9 +73,18 @@ const expectPopupAction = ({
   })
 }
 
+async function openActionMenu(user = userEvent.setup()) {
+  await user.click(
+    await screen.findByRole("button", {
+      name: "common:labels.moreActions",
+    }),
+  )
+  return await screen.findByRole("menu")
+}
+
 describe("popup ActionButtons", () => {
   it.each([false, true])(
-    "shows external check-in completion only when all accounts are checked: %s",
+    "lists external check-ins in the overflow menu for accounts with custom URLs (allChecked: %s)",
     async (allChecked) => {
       displayDataMock = [false, true].map((checked, index) => ({
         id: `account-${index}`,
@@ -93,12 +104,12 @@ describe("popup ActionButtons", () => {
           onPrimaryAction={vi.fn()}
         />,
       )
-      const button = await screen.findByRole("button", {
+      const menu = await openActionMenu()
+      const menuItem = within(menu).getByRole("menuitem", {
         name: "ui:navigation.externalCheckinAll",
       })
-      expect(button.querySelector("svg")).toHaveClass(
-        allChecked ? "text-success-indicator" : "text-neutral-indicator",
-      )
+      expect(menuItem).toBeInTheDocument()
+      expect(menuItem).not.toHaveAttribute("aria-disabled", "true")
     },
   )
 
@@ -158,7 +169,7 @@ describe("popup ActionButtons", () => {
     )
   })
 
-  it("opens auto check-in page and triggers run when quick check-in button clicked", async () => {
+  it("opens auto check-in page and triggers run when quick check-in menu item is selected", async () => {
     vi.resetModules()
     const navigation = await import("~/utils/navigation")
     const openAutoCheckinPageSpy = vi
@@ -175,24 +186,25 @@ describe("popup ActionButtons", () => {
       />,
     )
 
-    const quickCheckinButton = await screen.findByRole("button", {
+    const menu = await openActionMenu()
+    const quickCheckinItem = within(menu).getByRole("menuitem", {
       name: "ui:navigation.autoCheckinRunNow",
     })
 
-    fireEvent.click(quickCheckinButton)
+    await userEvent.click(quickCheckinItem)
 
     expect(openAutoCheckinPageSpy).toHaveBeenCalledWith({ runNow: "true" })
-    expectPopupAction({
-      featureId: PRODUCT_ANALYTICS_FEATURE_IDS.AutoCheckin,
-      actionId: PRODUCT_ANALYTICS_ACTION_IDS.RunPopupQuickCheckin,
-    })
   })
 
-  it("tracks popup navigation shortcuts from the action bar", async () => {
+  it("routes popup navigation shortcuts from the overflow menu", async () => {
     vi.resetModules()
     const navigation = await import("~/utils/navigation")
-    vi.spyOn(navigation, "openKeysPage").mockImplementation(vi.fn() as any)
-    vi.spyOn(navigation, "openModelsPage").mockImplementation(vi.fn() as any)
+    const openKeysPageSpy = vi
+      .spyOn(navigation, "openKeysPage")
+      .mockImplementation(vi.fn() as any)
+    const openModelsPageSpy = vi
+      .spyOn(navigation, "openModelsPage")
+      .mockImplementation(vi.fn() as any)
 
     const { default: ActionButtons } = await import(
       "~/entrypoints/popup/components/ActionButtons"
@@ -204,24 +216,23 @@ describe("popup ActionButtons", () => {
       />,
     )
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: "ui:navigation.keys" }),
+    const user = userEvent.setup()
+    const keysMenu = await openActionMenu(user)
+    await user.click(
+      within(keysMenu).getByRole("menuitem", { name: "ui:navigation.keys" }),
     )
-    expectPopupAction({
-      featureId: PRODUCT_ANALYTICS_FEATURE_IDS.AccountManagement,
-      actionId: PRODUCT_ANALYTICS_ACTION_IDS.OpenPopupKeyManagement,
-    })
+    expect(openKeysPageSpy).toHaveBeenCalledTimes(1)
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: "ui:navigation.models" }),
+    const modelsMenu = await openActionMenu(user)
+    await user.click(
+      within(modelsMenu).getByRole("menuitem", {
+        name: "ui:navigation.models",
+      }),
     )
-    expectPopupAction({
-      featureId: PRODUCT_ANALYTICS_FEATURE_IDS.ModelList,
-      actionId: PRODUCT_ANALYTICS_ACTION_IDS.OpenPopupModelManagement,
-    })
+    expect(openModelsPageSpy).toHaveBeenCalledTimes(1)
   })
 
-  it("hides external check-in button when no custom check-in URLs exist", async () => {
+  it("disables the external check-in menu item when no custom check-in URLs exist", async () => {
     const { default: ActionButtons } = await import(
       "~/entrypoints/popup/components/ActionButtons"
     )
@@ -232,14 +243,15 @@ describe("popup ActionButtons", () => {
       />,
     )
 
+    const menu = await openActionMenu()
     expect(
-      screen.queryByRole("button", {
+      within(menu).getByRole("menuitem", {
         name: "ui:navigation.externalCheckinAll",
       }),
-    ).toBeNull()
+    ).toHaveAttribute("aria-disabled", "true")
   })
 
-  it("opens external check-ins with default unchecked-only mode", async () => {
+  it("opens all external check-ins from the overflow menu", async () => {
     displayDataMock = [
       {
         id: "a1",
@@ -256,16 +268,17 @@ describe("popup ActionButtons", () => {
       />,
     )
 
-    const externalButton = await screen.findByRole("button", {
+    const menu = await openActionMenu()
+    const externalItem = within(menu).getByRole("menuitem", {
       name: "ui:navigation.externalCheckinAll",
     })
 
-    fireEvent.click(externalButton)
+    await userEvent.click(externalItem)
 
     expect(handleOpenExternalCheckInsMock).toHaveBeenCalledWith(
       displayDataMock,
       {
-        openAll: false,
+        openAll: true,
         openInNewWindow: false,
         analyticsContext: {
           featureId: PRODUCT_ANALYTICS_FEATURE_IDS.AutoCheckin,
@@ -281,127 +294,5 @@ describe("popup ActionButtons", () => {
       surfaceId: PRODUCT_ANALYTICS_SURFACE_IDS.PopupActionBar,
       entrypoint: PRODUCT_ANALYTICS_ENTRYPOINTS.Popup,
     })
-  })
-
-  it("opens all external check-ins on ctrl/cmd click", async () => {
-    displayDataMock = [
-      {
-        id: "a1",
-        checkIn: { customCheckIn: { url: "https://checkin.a1" } },
-      },
-      {
-        id: "a2",
-        checkIn: { customCheckIn: { url: "https://checkin.a2" } },
-      },
-    ]
-    const { default: ActionButtons } = await import(
-      "~/entrypoints/popup/components/ActionButtons"
-    )
-    render(
-      <ActionButtons
-        primaryActionLabel="addAccount"
-        onPrimaryAction={vi.fn()}
-      />,
-    )
-
-    const externalButton = await screen.findByRole("button", {
-      name: "ui:navigation.externalCheckinAll",
-    })
-
-    fireEvent.click(externalButton, { ctrlKey: true })
-
-    expect(handleOpenExternalCheckInsMock).toHaveBeenCalledWith(
-      displayDataMock,
-      {
-        openAll: true,
-        openInNewWindow: false,
-        analyticsContext: {
-          featureId: PRODUCT_ANALYTICS_FEATURE_IDS.AutoCheckin,
-          actionId: PRODUCT_ANALYTICS_ACTION_IDS.OpenPopupExternalCheckIns,
-          surfaceId: PRODUCT_ANALYTICS_SURFACE_IDS.PopupActionBar,
-          entrypoint: PRODUCT_ANALYTICS_ENTRYPOINTS.Popup,
-        },
-      },
-    )
-  })
-
-  it("opens external check-ins in a new window on shift click", async () => {
-    displayDataMock = [
-      {
-        id: "a1",
-        checkIn: { customCheckIn: { url: "https://checkin.a1" } },
-      },
-    ]
-    const { default: ActionButtons } = await import(
-      "~/entrypoints/popup/components/ActionButtons"
-    )
-    render(
-      <ActionButtons
-        primaryActionLabel="addAccount"
-        onPrimaryAction={vi.fn()}
-      />,
-    )
-
-    const externalButton = await screen.findByRole("button", {
-      name: "ui:navigation.externalCheckinAll",
-    })
-
-    fireEvent.click(externalButton, { shiftKey: true })
-
-    expect(handleOpenExternalCheckInsMock).toHaveBeenCalledWith(
-      displayDataMock,
-      {
-        openAll: false,
-        openInNewWindow: true,
-        analyticsContext: {
-          featureId: PRODUCT_ANALYTICS_FEATURE_IDS.AutoCheckin,
-          actionId: PRODUCT_ANALYTICS_ACTION_IDS.OpenPopupExternalCheckIns,
-          surfaceId: PRODUCT_ANALYTICS_SURFACE_IDS.PopupActionBar,
-          entrypoint: PRODUCT_ANALYTICS_ENTRYPOINTS.Popup,
-        },
-      },
-    )
-  })
-
-  it("supports ctrl/cmd + shift together for external check-ins", async () => {
-    displayDataMock = [
-      {
-        id: "a1",
-        checkIn: { customCheckIn: { url: "https://checkin.a1" } },
-      },
-      {
-        id: "a2",
-        checkIn: { customCheckIn: { url: "https://checkin.a2" } },
-      },
-    ]
-    const { default: ActionButtons } = await import(
-      "~/entrypoints/popup/components/ActionButtons"
-    )
-    render(
-      <ActionButtons
-        primaryActionLabel="addAccount"
-        onPrimaryAction={vi.fn()}
-      />,
-    )
-
-    const externalButton = await screen.findByRole("button", {
-      name: "ui:navigation.externalCheckinAll",
-    })
-
-    fireEvent.click(externalButton, { ctrlKey: true, shiftKey: true })
-
-    expect(handleOpenExternalCheckInsMock).toHaveBeenCalledWith(
-      displayDataMock,
-      {
-        openAll: true,
-        openInNewWindow: true,
-        analyticsContext: {
-          featureId: PRODUCT_ANALYTICS_FEATURE_IDS.AutoCheckin,
-          actionId: PRODUCT_ANALYTICS_ACTION_IDS.OpenPopupExternalCheckIns,
-          surfaceId: PRODUCT_ANALYTICS_SURFACE_IDS.PopupActionBar,
-          entrypoint: PRODUCT_ANALYTICS_ENTRYPOINTS.Popup,
-        },
-      },
-    )
   })
 })

@@ -1,0 +1,17 @@
+{
+  "relayLensSection": {
+    "download": {
+      "button": "Descargar",
+      "description": "Instala la extensión RelayLens para ver las valoraciones de sitios mientras navegas.",
+      "linkPending": "El enlace de descarga estará disponible pronto.",
+      "title": "Descargar RelayLens"
+    },
+    "linkPending": "El enlace de RelayLens estará disponible pronto.",
+    "site": {
+      "button": "Abrir RelayLens",
+      "description": "Explora las valoraciones y reseñas de la comunidad para estaciones de retransmisión.",
+      "title": "Valoraciones de sitios de RelayLens"
+    },
+    "title": "Valoraciones de sitios"
+  }
+}

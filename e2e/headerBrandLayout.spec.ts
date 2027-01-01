@@ -23,8 +23,8 @@ for (const entrypoint of ["options", "popup", "sidepanel"]) {
     await page.goto(`chrome-extension://${extensionId}/${entrypoint}.html`)
     await waitForExtensionRoot(page)
     const header = page.getByRole("banner")
-    const logo = header.getByRole("img", { name: "My API Box", exact: true })
-    const name = header.getByText("My API Box", { exact: true })
+    const logo = header.getByRole("img", { name: "StationWarden", exact: true })
+    const name = header.getByText("StationWarden", { exact: true })
 
     const narrowWidth = entrypoint === "options" ? 320 : 260
     for (const width of [narrowWidth, 320, 390, 1440, narrowWidth]) {

@@ -27,7 +27,12 @@ import {
 } from "~~/e2e/utils/extensionState"
 import { waitForExtensionRoot } from "~~/e2e/utils/lazyLoading"
 import { captureVisualViews } from "~~/e2e/utils/visualCapture"
-import sponsorCatalog from "~~/public/sponsor-catalog.v5.json" with { type: "json" }
+import bundledSponsorCatalog from "~~/public/sponsor-catalog.v5.json" with { type: "json" }
+
+const sponsorCatalog = {
+  schemaVersion: bundledSponsorCatalog.schemaVersion,
+  items: bundledSponsorCatalog._examples?.devSponsors ?? [],
+}
 
 async function chooseAccountSection(
   page: Page,

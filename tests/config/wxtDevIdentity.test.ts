@@ -74,7 +74,7 @@ describe("development build identity baking", () => {
     const manifest = await resolveManifest(BUILD_ENV)
 
     expect(atIndex(define, "__AAH_DEV_IDENTITY__")).toBe("null")
-    expect(manifest.name).toBe("__MSG_manifest_name__")
+    expect(manifest.name).toBe("StationWarden")
     expect(manifest.description).toBe("__MSG_manifest_description__")
   })
 })

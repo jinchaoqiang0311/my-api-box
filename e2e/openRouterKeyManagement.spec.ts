@@ -280,7 +280,7 @@ test("manages an OpenRouter key through its native one-time-secret lifecycle", a
   await chooseOption(page, editor.getByLabel("Spending limit"), "Limited")
   await editor.getByLabel("Limit", { exact: true }).fill("50")
   await chooseOption(page, editor.getByLabel("Reset cadence"), "Monthly")
-  const selectedExpiry = "2026-12-31T12:30"
+  const selectedExpiry = "2099-12-31T12:30"
   await editor.getByLabel("Expires at").fill(selectedExpiry)
   await editor.getByText("Advanced", { exact: true }).click()
   const createByokSwitch = editor.getByRole("switch", {

@@ -227,7 +227,7 @@ describe("releaseUpdateService", () => {
       latestVersion: "bbbbbbb",
       updateAvailable: true,
       releaseUrl:
-        "https://github.com/qixing-jk/all-api-hub/releases/tag/nightly",
+        "https://github.com/jinchaoqiang0311/my-api-box/releases/tag/nightly",
     })
     expect(globalThis.fetch).toHaveBeenCalledWith(
       expect.stringContaining("/git/ref/tags/nightly"),
@@ -417,7 +417,7 @@ describe("releaseUpdateService", () => {
       json: async () => ({
         tag_name: "v3.40.0",
         html_url:
-          "https://github.com/qixing-jk/all-api-hub/releases/tag/v3.40.0",
+          "https://github.com/jinchaoqiang0311/my-api-box/releases/tag/v3.40.0",
       }),
     } as Response)
 
@@ -434,7 +434,7 @@ describe("releaseUpdateService", () => {
       latestVersion: "3.40.0",
       updateAvailable: true,
       releaseUrl:
-        "https://github.com/qixing-jk/all-api-hub/releases/tag/v3.40.0",
+        "https://github.com/jinchaoqiang0311/my-api-box/releases/tag/v3.40.0",
       lastError: null,
     })
     expect(status.checkedAt).toEqual(expect.any(Number))
@@ -573,7 +573,7 @@ describe("releaseUpdateService", () => {
       json: async () => ({
         tag_name: "v3.40.0",
         html_url:
-          "https://github.com/qixing-jk/all-api-hub/releases/tag/v3.40.0",
+          "https://github.com/jinchaoqiang0311/my-api-box/releases/tag/v3.40.0",
       }),
     } as Response)
 
@@ -606,7 +606,7 @@ describe("releaseUpdateService", () => {
       json: async () => ({
         tag_name: "v3.40.0",
         html_url:
-          "https://github.com/qixing-jk/all-api-hub/releases/tag/v3.40.0",
+          "https://github.com/jinchaoqiang0311/my-api-box/releases/tag/v3.40.0",
       }),
     } as Response)
 
@@ -633,7 +633,7 @@ describe("releaseUpdateService", () => {
       json: async () => ({
         tag_name: "v3.40.0",
         html_url:
-          "https://github.com/qixing-jk/all-api-hub/releases/tag/v3.40.0",
+          "https://github.com/jinchaoqiang0311/my-api-box/releases/tag/v3.40.0",
       }),
     } as Response)
 
@@ -664,7 +664,7 @@ describe("releaseUpdateService", () => {
       latestVersion: "3.40.0",
       updateAvailable: true,
       releaseUrl:
-        "https://github.com/qixing-jk/all-api-hub/releases/tag/v3.40.0",
+        "https://github.com/jinchaoqiang0311/my-api-box/releases/tag/v3.40.0",
       checkedAt: 123,
       lastError: null,
       storeUpdate: {
@@ -768,7 +768,7 @@ describe("releaseUpdateService", () => {
       latestVersion: "3.40.0",
       updateAvailable: true,
       releaseUrl:
-        "https://github.com/qixing-jk/all-api-hub/releases/tag/v3.40.0",
+        "https://github.com/jinchaoqiang0311/my-api-box/releases/tag/v3.40.0",
       checkedAt: 123,
       lastError: "old error",
     })
@@ -785,7 +785,7 @@ describe("releaseUpdateService", () => {
       currentVersion: "3.32.0",
       latestVersion: null,
       updateAvailable: false,
-      releaseUrl: "https://github.com/qixing-jk/all-api-hub/releases/latest",
+      releaseUrl: "https://github.com/jinchaoqiang0311/my-api-box/releases/latest",
       checkedAt: null,
       lastError: null,
     })
@@ -798,7 +798,7 @@ describe("releaseUpdateService", () => {
         eligible: false,
         latestVersion: null,
         updateAvailable: false,
-        releaseUrl: "https://github.com/qixing-jk/all-api-hub/releases/latest",
+        releaseUrl: "https://github.com/jinchaoqiang0311/my-api-box/releases/latest",
         checkedAt: null,
         lastError: null,
       }),

@@ -265,8 +265,8 @@ test("sends a browser task notification from notification settings", async ({
       id: "all-api-hub:task:autoCheckin",
       options: {
         type: "basic",
-        title: "My API Box test notification",
-        message: "This is an My API Box task notification test.",
+        title: expect.stringContaining("StationWarden"),
+        message: expect.stringContaining("StationWarden"),
         isClickable: true,
       },
     })

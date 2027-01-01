@@ -419,7 +419,7 @@ describe("setupRuntimeMessageListeners additional routing", () => {
           action: RuntimeActionIds.ContentStarPromotionReport,
           starred: true,
         },
-        { url: "https://github.com/qixing-jk/all-api-hub" },
+        { url: "https://github.com/jinchaoqiang0311/my-api-box" },
         sendResponse,
       ),
     ).toBe(true)
@@ -449,7 +449,7 @@ describe("setupRuntimeMessageListeners additional routing", () => {
         action: RuntimeActionIds.ContentStarPromotionReport,
         starred: true,
       },
-      { url: "https://github.com/qixing-jk/all-api-hub/issues" },
+      { url: "https://github.com/jinchaoqiang0311/my-api-box/issues" },
       sendResponse,
     )
 
@@ -468,7 +468,7 @@ describe("setupRuntimeMessageListeners additional routing", () => {
         action: RuntimeActionIds.ContentStarPromotionReport,
         starred: true,
       },
-      { url: "https://example.com/qixing-jk/all-api-hub" },
+      { url: "https://example.com/jinchaoqiang0311/my-api-box" },
       sendResponse,
     )
 

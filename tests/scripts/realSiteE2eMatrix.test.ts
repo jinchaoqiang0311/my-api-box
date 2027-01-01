@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { readFileSync, rmSync } from "node:fs"
+import { mkdirSync, readFileSync, rmSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
@@ -58,6 +58,7 @@ function runMatrixWithOutput(...args: string[]) {
     ".scratch",
     `real-site-matrix-${process.pid}-${Date.now()}.txt`,
   )
+  mkdirSync(path.dirname(outputPath), { recursive: true })
 
   try {
     execFileSync(process.execPath, [scriptPath, ...args], {

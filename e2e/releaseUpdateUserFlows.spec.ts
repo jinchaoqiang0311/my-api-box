@@ -20,9 +20,9 @@ import { waitForExtensionRoot } from "~~/e2e/utils/lazyLoading"
 import { captureVisualViews } from "~~/e2e/utils/visualCapture"
 
 const GITHUB_LATEST_RELEASE_API_URL =
-  "https://api.github.com/repos/qixing-jk/all-api-hub/releases/latest"
+  "https://api.github.com/repos/jinchaoqiang0311/my-api-box/releases/latest"
 const LATEST_RELEASE_URL =
-  "https://github.com/qixing-jk/all-api-hub/releases/tag/v9.9.9"
+  "https://github.com/jinchaoqiang0311/my-api-box/releases/tag/v9.9.9"
 
 /** Deterministic responses at the page's public release-update transport boundary. */
 async function stubReleaseUpdateTransport(
@@ -171,7 +171,7 @@ test("keeps the up-to-date panel concise and responsive", async ({
     updateAvailable: false,
     checkedAt: 1792168800000,
     lastError: null,
-    releaseUrl: "https://github.com/qixing-jk/all-api-hub/releases/latest",
+    releaseUrl: "https://github.com/jinchaoqiang0311/my-api-box/releases/latest",
     storeUpdate: { supported: false, status: "unsupported", version: null },
   }
   await stubReleaseUpdateTransport(page, status)

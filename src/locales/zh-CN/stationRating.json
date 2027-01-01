@@ -1,0 +1,17 @@
+{
+  "relayLensSection": {
+    "download": {
+      "button": "下载",
+      "description": "安装 RelayLens 扩展，在浏览站点时直接查看评分。",
+      "linkPending": "下载链接即将上线。",
+      "title": "下载 RelayLens 扩展"
+    },
+    "linkPending": "RelayLens 链接即将上线。",
+    "site": {
+      "button": "打开 RelayLens",
+      "description": "查看中转站的社区评分与评价。",
+      "title": "RelayLens 站点评分"
+    },
+    "title": "站点评分"
+  }
+}

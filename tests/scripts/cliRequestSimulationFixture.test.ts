@@ -1,10 +1,19 @@
 import { spawnSync } from "node:child_process"
 import { randomUUID } from "node:crypto"
+import { existsSync } from "node:fs"
 import { mkdir, readFile, rmdir, unlink, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { expect, it } from "vitest"
 
-it("repeated cleanup preserves its completed journal without accessing the gateway", async () => {
+// The live gateway driver is a gitignored scratch artifact, so it only exists
+// in developer checkouts that are actively running the CLI simulation.
+const fixtureScript = path.resolve(
+  ".scratch/cli-request-simulation/live-sub2api-fixture.mjs",
+)
+
+it.skipIf(!existsSync(fixtureScript))(
+  "repeated cleanup preserves its completed journal without accessing the gateway",
+  async () => {
   const experiment = `test-cleanup-${randomUUID()}`
   const directory = path.resolve(
     ".scratch/cli-request-simulation/artifacts",
@@ -25,7 +34,7 @@ it("repeated cleanup preserves its completed journal without accessing the gatew
     for (let attempt = 0; attempt < 2; attempt++) {
       const result = spawnSync(
         process.execPath,
-        [".scratch/cli-request-simulation/live-sub2api-fixture.mjs", "cleanup"],
+        [fixtureScript, "cleanup"],
         {
           encoding: "utf8",
           timeout: 5000,
@@ -45,4 +54,5 @@ it("repeated cleanup preserves its completed journal without accessing the gatew
     await unlink(journal)
     await rmdir(directory)
   }
-})
+  },
+)

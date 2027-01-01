@@ -16,13 +16,13 @@ test.beforeEach(({ page }) => {
 
 test("popup page boots", async ({ page, extensionId }) => {
   await page.goto(`chrome-extension://${extensionId}/${POPUP_PAGE_PATH}`)
-  await expect(page).toHaveTitle(/My API Box/i)
+  await expect(page).toHaveTitle(/StationWarden/i)
   await expect(page.locator("#root > *")).not.toHaveCount(0)
 })
 
 test("options page boots", async ({ page, extensionId }) => {
   await page.goto(`chrome-extension://${extensionId}/${OPTIONS_PAGE_PATH}`)
-  await expect(page).toHaveTitle(/My API Box/i)
+  await expect(page).toHaveTitle(/StationWarden/i)
   await expect(page.locator("#root > *")).not.toHaveCount(0)
 })
 
@@ -35,6 +35,6 @@ test("sidepanel page boots (if present)", async ({
   test.skip(!sidePanelPath, "No sidepanel entrypoint found in manifest.json")
 
   await page.goto(`chrome-extension://${extensionId}/${sidePanelPath}`)
-  await expect(page).toHaveTitle(/My API Box/i)
+  await expect(page).toHaveTitle(/StationWarden/i)
   await expect(page.locator("#root > *")).not.toHaveCount(0)
 })

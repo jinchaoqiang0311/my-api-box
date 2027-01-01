@@ -33,7 +33,7 @@ test("RelayFor key lifecycle follows native operations and preserves editor sett
     unlimited_quota: false,
     ip_limits: "10.0.0.0/8",
     model_limits: ["gpt-4o"],
-    expired_at: "2027-01-01T00:00:00Z",
+    expired_at: "2099-01-01T00:00:00Z",
     budget_usage: [
       {
         window: "day",
@@ -236,7 +236,7 @@ test("RelayFor key lifecycle follows native operations and preserves editor sett
   expect(writes.at(-1)).toMatchObject({
     remain_quota: -1,
     ip_limits: "10.0.0.0/8",
-    expires_at: "2027-01-01T00:00:00.000Z",
+    expires_at: "2099-01-01T00:00:00.000Z",
     limits: {
       budget_day: 1500000,
       requests_per_minute: 20,

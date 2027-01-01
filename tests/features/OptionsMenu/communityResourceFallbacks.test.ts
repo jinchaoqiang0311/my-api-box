@@ -7,7 +7,7 @@ import {
 import { resolveCommunityResources } from "~/features/OptionsMenu/communityResources"
 import { loadCommunityWechatImage } from "~/features/OptionsMenu/communityWechatImage"
 import bundledCatalog from "~~/public/community-resources.v1.json"
-import bundledImage from "~~/resources/wechat_group.png"
+import bundledImage from "~~/resources/wechat_group.webp"
 import {
   communityImageResponse,
   mockCommunityResourceCache,

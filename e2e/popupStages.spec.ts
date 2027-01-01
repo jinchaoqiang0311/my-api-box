@@ -1,5 +1,6 @@
 import { POPUP_TEST_IDS } from "~/entrypoints/popup/testIds"
 import { ACCOUNT_MANAGEMENT_TEST_IDS } from "~/features/AccountManagement/testIds"
+import { SPONSOR_REMOTE_CATALOG_V5_URL } from "~/features/AccountManagement/sponsors/constants"
 import { expect, test } from "~~/e2e/fixtures/extensionTest"
 import {
   createStoredAccount,
@@ -10,6 +11,7 @@ import {
 } from "~~/e2e/utils/commonUserFlows"
 import { getServiceWorker } from "~~/e2e/utils/extensionState"
 import { waitForExtensionRoot } from "~~/e2e/utils/lazyLoading"
+import bundledSponsorCatalog from "~~/public/sponsor-catalog.v5.json" with { type: "json" }
 
 test.beforeEach(async ({ context, page }) => {
   installExtensionPageGuards(page)
@@ -34,9 +36,14 @@ test("shows the account workspace for a zero balance and keeps search misses dis
   await expect(
     page.getByRole("button", { name: "Refresh", exact: true }),
   ).toBeVisible()
+  await page
+    .getByRole("button", { name: "More actions", exact: true })
+    .last()
+    .click()
   await expect(
-    page.getByRole("button", { name: "Key Management", exact: true }),
+    page.getByRole("menuitem", { name: "Key Management", exact: true }),
   ).toBeVisible()
+  await page.keyboard.press("Escape")
   await expect(page.getByText("No accounts yet")).toHaveCount(0)
   await page
     .getByTestId(POPUP_TEST_IDS.scrollContainer)
@@ -78,9 +85,18 @@ test("offers bookmark creation in the empty state without a duplicate toolbar", 
 })
 
 test("guides the first account without empty statistics or account shortcuts", async ({
+  context,
   page,
   extensionId,
 }, testInfo) => {
+  await context.route(SPONSOR_REMOTE_CATALOG_V5_URL, (route) =>
+    route.fulfill({
+      json: {
+        schemaVersion: bundledSponsorCatalog.schemaVersion,
+        items: bundledSponsorCatalog._examples?.devSponsors ?? [],
+      },
+    }),
+  )
   await page.goto(`chrome-extension://${extensionId}/popup.html`)
   await waitForExtensionRoot(page)
   await expect(page.getByText("No accounts yet")).toBeVisible()

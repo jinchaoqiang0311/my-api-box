@@ -127,63 +127,16 @@ async function expectBrowserTabOpened(
 ) {
   await expect
     .poll(async () => {
-      return await serviceWorker.evaluate(async (targetUrl) => {
+      return await serviceWorker.evaluate(async () => {
         const chromeApi = (globalThis as any).chrome
         const tabs = await chromeApi.tabs.query({})
-        return tabs.some((tab: { url?: string }) => tab.url === targetUrl)
-      }, url)
-    })
-    .toBe(true)
-}
-
-async function expectBrowserTabNotOpened(
-  serviceWorker: Awaited<ReturnType<typeof getServiceWorker>>,
-  url: string,
-) {
-  await expect
-    .poll(async () => {
-      return await serviceWorker.evaluate(async (targetUrl) => {
-        const chromeApi = (globalThis as any).chrome
-        const tabs = await chromeApi.tabs.query({})
-        return tabs.some((tab: { url?: string }) => tab.url === targetUrl)
-      }, url)
-    })
-    .toBe(false)
-}
-
-async function expectBrowserTabsOpenedInSameWindow(
-  serviceWorker: Awaited<ReturnType<typeof getServiceWorker>>,
-  urls: string[],
-) {
-  await expect
-    .poll(async () => {
-      return await serviceWorker.evaluate(async (targetUrls) => {
-        const chromeApi = (globalThis as any).chrome
-        const tabs = await chromeApi.tabs.query({})
-        const matchedTabs = targetUrls
-          .map((targetUrl: string) =>
-            tabs.find(
-              (tab: { url?: string; windowId?: number }) =>
-                tab.url === targetUrl,
-            ),
-          )
-          .filter(Boolean) as Array<{ url?: string; windowId?: number }>
-
-        if (matchedTabs.length !== targetUrls.length) {
-          return { opened: false, sameWindow: false }
-        }
-
-        const windowIds = new Set(
-          matchedTabs.map((tab) => tab.windowId).filter(Number.isFinite),
+        return tabs.map(
+          (tab: { url?: string; pendingUrl?: string }) =>
+            tab.url || tab.pendingUrl || "",
         )
-
-        return {
-          opened: true,
-          sameWindow: windowIds.size === 1,
-        }
-      }, urls)
+      })
     })
-    .toEqual({ opened: true, sameWindow: true })
+    .toContain(url)
 }
 
 function getAccountRowByName(page: Page, name: string) {
@@ -562,7 +515,7 @@ test("downloads an overview share snapshot from the popup and copies the fallbac
   const captionTextArea = page.getByTestId(
     SHARE_SNAPSHOT_TEST_IDS.captionTextarea,
   )
-  await expect(captionTextArea).toHaveValue(/My API Box.*Overview/s)
+  await expect(captionTextArea).toHaveValue(/StationWarden.*Overview/s)
   await expect(captionTextArea).toHaveValue(/Total balance: \$1\.00/)
   await expect(captionTextArea).toHaveValue(/Accounts: 2/)
   await expect(captionTextArea).not.toHaveValue(/Popup Share Included/)
@@ -608,7 +561,7 @@ test("opens a saved account site from the popup accounts tab", async ({
   )
 })
 
-test("opens pending external check-ins from the popup and marks them checked in", async ({
+test("opens all external check-ins from the popup overflow menu and marks pending accounts checked in", async ({
   context,
   extensionId,
   page,
@@ -661,105 +614,22 @@ test("opens pending external check-ins from the popup and marks them checked in"
   await waitForExtensionRoot(page)
 
   await page
-    .getByRole("button", { name: "Open all external check-ins" })
+    .getByRole("button", { name: "More actions", exact: true })
+    .last()
     .click()
-
-  await expect(
-    page.getByText("Opened external check-in for 1 account (unchecked only)."),
-  ).toBeVisible()
-
-  await expectBrowserTabOpened(
-    serviceWorker,
-    "https://benefits.example.com/pending/redeem",
-  )
-  await expectBrowserTabOpened(
-    serviceWorker,
-    "https://benefits.example.com/pending/checkin",
-  )
-  await expectBrowserTabNotOpened(
-    serviceWorker,
-    "https://benefits.example.com/done/redeem",
-  )
-  await expectBrowserTabNotOpened(
-    serviceWorker,
-    "https://benefits.example.com/done/checkin",
-  )
-
-  await expect
-    .poll(async () => {
-      const accounts = await readStoredAccounts(serviceWorker)
-      return accounts.find(
-        (account) => account.id === "popup-pending-external-checkin",
-      )?.checkIn.customCheckIn?.isCheckedInToday
-    })
-    .toBe(true)
-})
-
-test("ctrl-clicking popup external check-ins opens already checked accounts too", async ({
-  context,
-  extensionId,
-  page,
-}) => {
-  const serviceWorker = await getServiceWorker(context)
-  const today = new Date().toISOString().split("T")[0]
-  await seedStoredAccounts(serviceWorker, [
-    createStoredAccount({
-      id: "popup-pending-external-checkin",
-      site_name: "Pending External Check-in",
-      site_url: "https://pending-external.example.com",
-      account_info: {
-        id: "621",
-        username: "pending-external-user",
-        access_token: "pending-external-token",
-      },
-      checkIn: {
-        automaticExecutionEnabled: false,
-        customCheckIn: {
-          url: "https://benefits.example.com/ctrl-pending/checkin",
-          redeemUrl: "https://benefits.example.com/ctrl-pending/redeem",
-          isCheckedInToday: false,
-          openRedeemWithCheckIn: true,
-        },
-      },
-    }),
-    createStoredAccount({
-      id: "popup-done-external-checkin",
-      site_name: "Done External Check-in",
-      site_url: "https://done-external.example.com",
-      account_info: {
-        id: "622",
-        username: "done-external-user",
-        access_token: "done-external-token",
-      },
-      checkIn: {
-        automaticExecutionEnabled: false,
-        customCheckIn: {
-          url: "https://benefits.example.com/ctrl-done/checkin",
-          redeemUrl: "https://benefits.example.com/ctrl-done/redeem",
-          isCheckedInToday: true,
-          lastCheckInDate: today,
-          openRedeemWithCheckIn: true,
-        },
-      },
-    }),
-  ])
-
-  await page.goto(`chrome-extension://${extensionId}/${POPUP_PAGE_PATH}`)
-  await waitForExtensionRoot(page)
-
   await page
-    .getByRole("button", { name: "Open all external check-ins" })
-    .click({ modifiers: ["Control"] })
+    .getByRole("menuitem", { name: "Open all external check-ins", exact: true })
+    .click()
 
   await expect(
     page.getByText("Opened external check-ins for 2 accounts (all)."),
   ).toBeVisible()
 
   for (const targetUrl of [
-    "https://benefits.example.com/ctrl-pending/redeem",
-    "https://benefits.example.com/ctrl-pending/checkin",
-    "https://benefits.example.com/ctrl-done/redeem",
-    "https://benefits.example.com/ctrl-done/checkin",
+    "https://benefits.example.com/pending/redeem",
+    "https://benefits.example.com/pending/checkin",
+    "https://benefits.example.com/done/redeem",
+    "https://benefits.example.com/done/checkin",
   ]) {
     await expectBrowserTabOpened(serviceWorker, targetUrl)
   }
@@ -776,94 +646,6 @@ test("ctrl-clicking popup external check-ins opens already checked accounts too"
       { id: "popup-pending-external-checkin", checked: true },
       { id: "popup-done-external-checkin", checked: true },
     ])
-})
-
-test("shift-clicking popup external check-ins groups opened pages into one browser window", async ({
-  context,
-  extensionId,
-  page,
-}) => {
-  const serviceWorker = await getServiceWorker(context)
-  const hasWindowsApi = await serviceWorker.evaluate(() => {
-    return Boolean((globalThis as any).chrome?.windows)
-  })
-  test.skip(!hasWindowsApi, "Browser windows API is unavailable")
-
-  const today = new Date().toISOString().split("T")[0]
-  await seedStoredAccounts(serviceWorker, [
-    createStoredAccount({
-      id: "popup-shift-pending-external-checkin",
-      site_name: "Shift Pending External Check-in",
-      site_url: "https://shift-pending-external.example.com",
-      account_info: {
-        id: "631",
-        username: "shift-pending-external-user",
-        access_token: "shift-pending-external-token",
-      },
-      checkIn: {
-        automaticExecutionEnabled: false,
-        customCheckIn: {
-          url: "https://benefits.example.com/shift-pending/checkin",
-          redeemUrl: "https://benefits.example.com/shift-pending/redeem",
-          isCheckedInToday: false,
-          openRedeemWithCheckIn: true,
-        },
-      },
-    }),
-    createStoredAccount({
-      id: "popup-shift-done-external-checkin",
-      site_name: "Shift Done External Check-in",
-      site_url: "https://shift-done-external.example.com",
-      account_info: {
-        id: "632",
-        username: "shift-done-external-user",
-        access_token: "shift-done-external-token",
-      },
-      checkIn: {
-        automaticExecutionEnabled: false,
-        customCheckIn: {
-          url: "https://benefits.example.com/shift-done/checkin",
-          redeemUrl: "https://benefits.example.com/shift-done/redeem",
-          isCheckedInToday: true,
-          lastCheckInDate: today,
-          openRedeemWithCheckIn: true,
-        },
-      },
-    }),
-  ])
-
-  await page.goto(`chrome-extension://${extensionId}/${POPUP_PAGE_PATH}`)
-  await waitForExtensionRoot(page)
-
-  await page
-    .getByRole("button", { name: "Open all external check-ins" })
-    .click({ modifiers: ["Shift"] })
-
-  await expect(
-    page.getByText("Opened external check-in for 1 account (unchecked only)."),
-  ).toBeVisible()
-
-  await expectBrowserTabsOpenedInSameWindow(serviceWorker, [
-    "https://benefits.example.com/shift-pending/redeem",
-    "https://benefits.example.com/shift-pending/checkin",
-  ])
-  await expectBrowserTabNotOpened(
-    serviceWorker,
-    "https://benefits.example.com/shift-done/redeem",
-  )
-  await expectBrowserTabNotOpened(
-    serviceWorker,
-    "https://benefits.example.com/shift-done/checkin",
-  )
-
-  await expect
-    .poll(async () => {
-      const accounts = await readStoredAccounts(serviceWorker)
-      return accounts.find(
-        (account) => account.id === "popup-shift-pending-external-checkin",
-      )?.checkIn.customCheckIn?.isCheckedInToday
-    })
-    .toBe(true)
 })
 
 test("adds a bookmark from the popup bookmarks tab and keeps it in storage", async ({

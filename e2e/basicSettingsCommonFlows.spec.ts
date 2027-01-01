@@ -215,7 +215,7 @@ test("persists an options setting through extension storage and reload", async (
   )
 })
 
-test("persists product analytics opt-out through dedicated storage and reload", async ({
+test("persists product analytics opt-in through dedicated storage and reload", async ({
   context,
   extensionId,
   page,
@@ -234,7 +234,7 @@ test("persists product analytics opt-out through dedicated storage and reload", 
     name: "Toggle",
   })
   await expect(productAnalyticsSwitch).toBeEnabled()
-  await expect(productAnalyticsSwitch).toHaveAttribute("aria-checked", "true")
+  await expect(productAnalyticsSwitch).toHaveAttribute("aria-checked", "false")
 
   await productAnalyticsSwitch.click()
 
@@ -251,10 +251,10 @@ test("persists product analytics opt-out through dedicated storage and reload", 
       }
     })
     .toEqual({
-      enabled: false,
+      enabled: true,
       hasUpdatedAt: true,
     })
-  await expect(productAnalyticsSwitch).toHaveAttribute("aria-checked", "false")
+  await expect(productAnalyticsSwitch).toHaveAttribute("aria-checked", "true")
 
   await page.reload()
   await waitForExtensionRoot(page)
@@ -265,7 +265,7 @@ test("persists product analytics opt-out through dedicated storage and reload", 
   await expect(reloadedProductAnalyticsSwitch).toBeEnabled()
   await expect(reloadedProductAnalyticsSwitch).toHaveAttribute(
     "aria-checked",
-    "false",
+    "true",
   )
 })
 

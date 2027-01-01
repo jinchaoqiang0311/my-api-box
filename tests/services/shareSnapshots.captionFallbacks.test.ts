@@ -42,7 +42,7 @@ describe("shareSnapshots caption fallbacks", () => {
 
     const caption = generateShareSnapshotCaption(payload)
 
-    expect(caption).toContain("My API Box — Example Site")
+    expect(caption).toContain("StationWarden — Example Site")
     expect(caption).toContain("shareSnapshots:labels.balance")
     expect(caption).not.toContain("https://")
   })

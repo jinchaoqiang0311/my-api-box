@@ -100,7 +100,7 @@ export function OverflowMenu({
               onSelect={item.onSelect}
               className={
                 item.danger
-                  ? "text-destructive focus:text-destructive focus:bg-destructive/10"
+                  ? "text-destructive focus:text-destructive focus:bg-destructive-soft"
                   : undefined
               }
             >
@@ -120,7 +120,7 @@ export function OverflowMenu({
               disabled={item.disabled}
               data-testid={item.testId}
               onSelect={item.onSelect}
-              className="text-destructive focus:text-destructive focus:bg-destructive/10"
+              className="text-destructive focus:text-destructive focus:bg-destructive-soft"
             >
               {ItemIcon ? <ItemIcon className="h-4 w-4" /> : null}
               {item.label}

@@ -210,12 +210,12 @@ export async function stubSponsorRemoteCatalog(context: BrowserContext) {
     }),
   )
   await context.route(
-    "https://raw.githubusercontent.com/qixing-jk/all-api-hub/main/resources/partners/icons/**",
+    "https://raw.githubusercontent.com/jinchaoqiang0311/my-api-box/main/resources/partners/icons/**",
     (route) =>
       route.fulfill({
-        status: 404,
-        contentType: "text/plain",
-        body: "Not Found",
+        status: 200,
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>',
       }),
   )
 }
@@ -223,7 +223,7 @@ export async function stubSponsorRemoteCatalog(context: BrowserContext) {
 /** Keeps community preloading independent of remote availability in unrelated E2E flows. */
 export async function stubCommunityRemoteCatalog(context: BrowserContext) {
   await context.route(
-    "https://raw.githubusercontent.com/qixing-jk/all-api-hub/main/public/community-resources.v1.json",
+    "https://raw.githubusercontent.com/jinchaoqiang0311/my-api-box/main/public/community-resources.v1.json",
     (route) => route.fulfill({ json: { schemaVersion: 1, channels: [] } }),
   )
 }

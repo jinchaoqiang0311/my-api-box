@@ -62,13 +62,16 @@ async function expectBrowserTabOpened(
 ) {
   await expect
     .poll(async () => {
-      return await serviceWorker.evaluate(async (targetUrl) => {
+      return await serviceWorker.evaluate(async () => {
         const chromeApi = (globalThis as any).chrome
         const tabs = await chromeApi.tabs.query({})
-        return tabs.some((tab: { url?: string }) => tab.url === targetUrl)
-      }, url)
+        return tabs.map(
+          (tab: { url?: string; pendingUrl?: string }) =>
+            tab.url || tab.pendingUrl || "",
+        )
+      })
     })
-    .toBe(true)
+    .toContain(url)
 }
 
 /** Seed the public session envelope under the same lock as production senders. */
@@ -169,7 +172,7 @@ test("sidepanel switches common saved-item tabs and opens the matching managemen
   await waitForExtensionRoot(page)
   await expectPermissionOnboardingHidden(page)
 
-  await expect(page.getByText("My API Box", { exact: true })).toBeVisible()
+  await expect(page.getByText("StationWarden", { exact: true })).toBeVisible()
   await expect(
     page.getByTestId(getPopupViewTestId(POPUP_VIEW_TYPES.Accounts)),
   ).toBeVisible()

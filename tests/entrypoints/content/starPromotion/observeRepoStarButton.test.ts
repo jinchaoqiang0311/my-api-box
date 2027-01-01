@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// @vitest-environment-options {"url":"https://github.com/qixing-jk/all-api-hub"}
+// @vitest-environment-options {"url":"https://github.com/jinchaoqiang0311/my-api-box"}
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -20,7 +20,7 @@ function renderStarButton(pressed: boolean) {
 describe("setupStarPromotionContent", () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    window.history.replaceState({}, "", "/qixing-jk/all-api-hub")
+    window.history.replaceState({}, "", "/jinchaoqiang0311/my-api-box")
     sendRuntimeActionMessageMock
       .mockReset()
       .mockResolvedValue({ success: true })
@@ -108,7 +108,7 @@ describe("setupStarPromotionContent", () => {
   })
 
   it("does not observe repository subpages", () => {
-    window.history.replaceState({}, "", "/qixing-jk/all-api-hub/issues")
+    window.history.replaceState({}, "", "/jinchaoqiang0311/my-api-box/issues")
 
     const cleanup = setupStarPromotionContent()
     void vi.advanceTimersByTimeAsync(1_000)

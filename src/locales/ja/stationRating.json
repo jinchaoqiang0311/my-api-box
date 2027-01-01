@@ -1,0 +1,17 @@
+{
+  "relayLensSection": {
+    "download": {
+      "button": "ダウンロード",
+      "description": "RelayLens 拡張機能をインストールすると、閲覧中にサイト評価を確認できます。",
+      "linkPending": "ダウンロードリンクは準備中です。",
+      "title": "RelayLens をダウンロード"
+    },
+    "linkPending": "RelayLens のリンクは準備中です。",
+    "site": {
+      "button": "RelayLens を開く",
+      "description": "中継サイトのコミュニティ評価とレビューを確認できます。",
+      "title": "RelayLens サイト評価"
+    },
+    "title": "サイト評価"
+  }
+}

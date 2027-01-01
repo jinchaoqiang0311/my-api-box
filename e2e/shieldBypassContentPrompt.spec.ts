@@ -168,7 +168,7 @@ test("shows the shield-bypass content prompt and opens settings without redundan
       messageResult,
     )}`,
   ).toBeVisible()
-  await expect(page).toHaveTitle(/My API Box · Shield Bypass · Shield Fixture/)
+  await expect(page).toHaveTitle(/StationWarden · Shield Bypass · Shield Fixture/)
   const notice = contentHost.getByRole("region")
   const header = notice.locator("header")
   await expect(header.locator("svg").first()).toBeVisible()

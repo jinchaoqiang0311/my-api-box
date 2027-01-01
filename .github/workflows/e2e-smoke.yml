@@ -66,7 +66,7 @@ concurrency:
 jobs:
   firefox-smoke:
     name: Firefox extension smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: release-changes
     if: ${{ !cancelled() && needs.release-changes.result != 'failure' && needs.release-changes.outputs.release-only != 'true' && (github.event_name != 'pull_request' || !contains(github.event.pull_request.labels.*.name, 'skip-e2e')) }}
     continue-on-error: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'e2e-optional') }}
@@ -127,7 +127,7 @@ jobs:
 
   e2e-smoke:
     name: E2E (${{ matrix.name }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: e2e-build
     timeout-minutes: 20
     if: ${{ !cancelled() && needs.e2e-build.result == 'success' && (github.event_name != 'pull_request' || !contains(github.event.pull_request.labels.*.name, 'skip-e2e')) }}

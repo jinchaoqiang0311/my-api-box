@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test"
+
 import { OPTIONS_PAGE_PATH, POPUP_PAGE_PATH } from "~/constants/extensionPages"
 import { MENU_ITEM_IDS } from "~/constants/optionsMenuIds"
 import { BASIC_SETTINGS_TEST_IDS } from "~/features/BasicSettings/testIds"
@@ -16,6 +18,22 @@ import { waitForExtensionRoot } from "~~/e2e/utils/lazyLoading"
 type ExtensionTabSnapshot = {
   id?: number
   url?: string
+}
+
+async function openHeaderOverflowMenu(page: Page) {
+  await page
+    .locator("header")
+    .getByRole("button", { name: "More actions", exact: true })
+    .click()
+  return page.getByRole("menu")
+}
+
+async function openActionOverflowMenu(page: Page) {
+  await page
+    .getByRole("button", { name: "More actions", exact: true })
+    .last()
+    .click()
+  return page.getByRole("menu")
 }
 
 async function queryOptionsTabs(
@@ -71,7 +89,10 @@ test("opens basic settings from the popup header", async ({
     hash: `#${MENU_ITEM_IDS.BASIC}`,
   })
 
-  await page.getByRole("button", { name: "Settings" }).click()
+  const settingsMenu = await openHeaderOverflowMenu(page)
+  await settingsMenu
+    .getByRole("menuitem", { name: "Settings", exact: true })
+    .click()
 
   const targetPage = await targetPagePromise
   installExtensionPageGuards(targetPage)
@@ -114,7 +135,10 @@ test("reuses an already-open settings tab when opening settings from the popup",
   await popupPage.goto(`chrome-extension://${extensionId}/${POPUP_PAGE_PATH}`)
   await waitForExtensionRoot(popupPage)
 
-  await popupPage.getByRole("button", { name: "Settings" }).click()
+  const settingsMenu = await openHeaderOverflowMenu(popupPage)
+  await settingsMenu
+    .getByRole("menuitem", { name: "Settings", exact: true })
+    .click()
 
   await expect
     .poll(async () => {
@@ -182,7 +206,10 @@ test("opens the key-management destination from the popup quick action", async (
     hash: "#keys",
   })
 
-  await page.getByRole("button", { name: "Key Management" }).click()
+  const actionsMenu = await openActionOverflowMenu(page)
+  await actionsMenu
+    .getByRole("menuitem", { name: "Key Management", exact: true })
+    .click()
 
   const targetPage = await targetPagePromise
   installExtensionPageGuards(targetPage)
@@ -208,7 +235,10 @@ test("opens the model-management destination from the popup quick action", async
     hash: "#models",
   })
 
-  await page.getByRole("button", { name: "Model List" }).click()
+  const actionsMenu = await openActionOverflowMenu(page)
+  await actionsMenu
+    .getByRole("menuitem", { name: "Model List", exact: true })
+    .click()
 
   const targetPage = await targetPagePromise
   installExtensionPageGuards(targetPage)
@@ -237,7 +267,10 @@ test("preserves run-now routing when opening auto check-in from the popup", asyn
     },
   })
 
-  await page.getByRole("button", { name: "Quick check-in" }).click()
+  const actionsMenu = await openActionOverflowMenu(page)
+  await actionsMenu
+    .getByRole("menuitem", { name: "Quick check-in", exact: true })
+    .click()
 
   const targetPage = await targetPagePromise
   installExtensionPageGuards(targetPage)

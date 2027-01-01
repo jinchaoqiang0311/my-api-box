@@ -299,7 +299,7 @@ describe("PermissionOnboardingDialog language selection", () => {
     renderWithI18n(<PermissionOnboardingDialog open onClose={vi.fn()} />, i18n)
 
     expect(
-      await screen.findByRole("heading", { name: "Welcome to My API Box" }),
+      await screen.findByRole("heading", { name: "Welcome to StationWarden" }),
     ).toBeInTheDocument()
     expect(screen.getByText("Choose your language")).toBeInTheDocument()
     expect(
@@ -326,7 +326,7 @@ describe("PermissionOnboardingDialog language selection", () => {
     )
 
     expect(
-      await screen.findByRole("heading", { name: "欢迎使用 My API Box" }),
+      await screen.findByRole("heading", { name: "欢迎使用 StationWarden" }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "授予全部推荐权限" }),
@@ -355,7 +355,7 @@ describe("PermissionOnboardingDialog language selection", () => {
     expect(persistedLanguage).toBe("en")
     expect(preferenceMocks.setLanguage).toHaveBeenCalledWith("en")
     expect(
-      screen.getByRole("heading", { name: "Welcome to My API Box" }),
+      screen.getByRole("heading", { name: "Welcome to StationWarden" }),
     ).toBeInTheDocument()
   })
 
@@ -442,7 +442,7 @@ describe("PermissionOnboardingDialog language selection", () => {
     )
 
     expect(
-      await screen.findByRole("heading", { name: "歡迎使用 My API Box" }),
+      await screen.findByRole("heading", { name: "歡迎使用 StationWarden" }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "授予全部推薦權限" }),
@@ -469,7 +469,7 @@ describe("PermissionOnboardingDialog language selection", () => {
     )
 
     expect(
-      await screen.findByRole("heading", { name: "My API Box へようこそ" }),
+      await screen.findByRole("heading", { name: "StationWarden へようこそ" }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "推奨権限をすべて許可" }),
@@ -923,13 +923,13 @@ describe("PermissionOnboardingDialog language selection", () => {
       name: i18n.t("permissionsOnboarding.project.label"),
     })
     const repositoryLink = screen.getByRole("link", {
-      name: /github\.com\/qixing-jk\/all-api-hub/u,
+      name: /github\.com\/jinchaoqiang0311\/my-api-box/u,
     })
     expect(projectHeading).toBeVisible()
     expect(repositoryLink).toBeVisible()
     expect(repositoryLink).toHaveAttribute(
       "href",
-      "https://github.com/qixing-jk/all-api-hub",
+      "https://github.com/jinchaoqiang0311/my-api-box",
     )
     expect(getStartedLink).toBeVisible()
     expect(getStartedLink).toHaveAttribute(

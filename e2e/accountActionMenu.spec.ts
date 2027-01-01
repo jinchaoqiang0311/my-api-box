@@ -71,7 +71,7 @@ for (const width of [320, 390, 1100]) {
       await more.click()
       const root = page.getByRole("menu")
       // Completion adds one grouped entry, rather than two top-level scope actions.
-      expect(await root.getByRole("menuitem").count()).toBe(13)
+      expect(await root.getByRole("menuitem").count()).toBe(14)
       await expect(
         page.getByRole("menuitem", { name: copy.keyManagement, exact: true }),
       ).toBeVisible()

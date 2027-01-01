@@ -220,7 +220,7 @@ describe("Rix API account data variant", () => {
       options: {
         method: "POST",
         body: JSON.stringify({
-          name: "My API Box",
+          name: "StationWarden",
           scopes: [
             "account:read",
             "keys:read",
@@ -247,7 +247,7 @@ describe("Rix API account data variant", () => {
   it("rejects a mint response without a usable secret", async () => {
     mockData
       .mockResolvedValueOnce({ username: "white-label-owner" })
-      .mockResolvedValueOnce({ id: 7, name: "My API Box" })
+      .mockResolvedValueOnce({ id: 7, name: "StationWarden" })
 
     await expect(
       fetchRixApiAccessToken(request, { expectedUserId: "white-label-owner" }),

@@ -71,6 +71,8 @@ const config: KnipConfig = {
   ignoreIssues: {
     // WIP，完成后移除：RelayLens 站点评分功能尚未完成（client/组件未接线）。
     "src/services/relayLens/**": ["exports"],
+    // WIP，完成后移除：About 页已接入 RelayLens 入口，其余常量等待功能接线。
+    "src/constants/branding.ts": ["exports"],
     // Reusable UI primitives intentionally expose a composable API beyond
     // current application usage. Business components are checked normally.
     "src/components/ui/**": ["exports", "types"],

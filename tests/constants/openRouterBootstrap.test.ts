@@ -24,7 +24,7 @@ describe("OpenRouter bootstrap constants", () => {
 
     const label = createOpenRouterBootstrapLabel(requestId)
 
-    expect(label).toBe("My API Box - Account Connection (c8f94b6b)")
+    expect(label).toBe("StationWarden - Account Connection (c8f94b6b)")
     expect(label).not.toContain("account-auto-detect")
     expect(label).not.toContain("c8f94b6b-88a9-4287-b9f1-22a84e57aa47")
   })

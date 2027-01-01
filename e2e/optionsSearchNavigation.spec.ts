@@ -311,7 +311,7 @@ test("opens automatic check-in verification assistance from settings search and 
   await expect(checkinFeatureToggle).toBeChecked()
 })
 
-test("opens product analytics from settings search and persists opt-out", async ({
+test("opens product analytics from settings search and persists opt-in", async ({
   context,
   extensionId,
   page,
@@ -359,7 +359,7 @@ test("opens product analytics from settings search and persists opt-out", async 
   const productAnalyticsSwitch = page
     .locator(`#${SETTINGS_ANCHORS.PRODUCT_ANALYTICS}`)
     .getByRole("switch", { name: "Toggle" })
-  await expect(productAnalyticsSwitch).toHaveAttribute("aria-checked", "true")
+  await expect(productAnalyticsSwitch).toHaveAttribute("aria-checked", "false")
 
   await productAnalyticsSwitch.click()
 
@@ -373,10 +373,10 @@ test("opens product analytics from settings search and persists opt-out", async 
       }
     })
     .toEqual({
-      enabled: false,
+      enabled: true,
       hasUpdatedAt: true,
     })
-  await expect(productAnalyticsSwitch).toHaveAttribute("aria-checked", "false")
+  await expect(productAnalyticsSwitch).toHaveAttribute("aria-checked", "true")
 
   await page.reload()
   await waitForExtensionRoot(page)
@@ -385,7 +385,7 @@ test("opens product analytics from settings search and persists opt-out", async 
     page
       .locator(`#${SETTINGS_ANCHORS.PRODUCT_ANALYTICS}`)
       .getByRole("switch", { name: "Toggle" }),
-  ).toHaveAttribute("aria-checked", "false")
+  ).toHaveAttribute("aria-checked", "true")
 })
 
 test("opens an import export WebDAV control from settings search", async ({

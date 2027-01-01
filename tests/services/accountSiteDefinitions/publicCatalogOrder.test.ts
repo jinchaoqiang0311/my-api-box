@@ -39,6 +39,10 @@ const exports = [
 ]
 const read = (file: string) => readFileSync(resolve(file), "utf8")
 
+/** Normalizes typographic hyphens used by marketing copy to ASCII hyphens. */
+const normalizeListTypography = (text: string) =>
+  text.replace(/[\u2010-\u2015\u2212]/g, "-")
+
 /** Read rendered name cells, including names linked to integration guides. */
 function tables(markdown: string): string[][] {
   return markdown
@@ -89,11 +93,9 @@ it.each(["README.md", "README_CN.md", "README_JA.md"])(
   (file) => {
     const lines = read(file).split(/\r?\n/)
     for (const expected of [architectures, gateways, exports]) {
-      const matching = lines.filter(
-        (text) =>
-          text.startsWith("- **") &&
-          expected.every((name) => text.includes(name)),
-      )
+      const matching = lines
+        .map(normalizeListTypography)
+        .filter((text) => expected.every((name) => text.includes(name)))
       expect(matching.length).toBeGreaterThan(0)
       for (const line of matching) {
         const positions = expected.map((name) => line.indexOf(name))

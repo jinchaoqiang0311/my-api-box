@@ -263,7 +263,7 @@ describe("shareSnapshots", () => {
 
       const caption = generateShareSnapshotCaption(payload)
 
-      expect(caption).toContain("My API Box")
+      expect(caption).toContain("StationWarden")
       expect(caption).toContain("shareSnapshots:labels.overview")
       expect(caption).toContain("shareSnapshots:labels.totalBalance")
       expect(caption).toContain("shareSnapshots:labels.accounts: 7")
@@ -310,7 +310,7 @@ describe("shareSnapshots", () => {
 
       const caption = generateShareSnapshotCaption(payload)
 
-      expect(caption).toContain("My API Box")
+      expect(caption).toContain("StationWarden")
       expect(caption).toContain("Example Site")
       expect(caption).not.toContain("https://")
       expect(caption.split("\n")).toHaveLength(3)

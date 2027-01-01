@@ -282,9 +282,10 @@ describe("SupportCommunityPopover", () => {
       true,
     )
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://raw.githubusercontent.com/qixing-jk/all-api-hub/main/public/community-resources.v1.json",
+      "https://raw.githubusercontent.com/jinchaoqiang0311/my-api-box/main/public/community-resources.v1.json",
       expect.objectContaining({
         cache: "no-store",
+        credentials: "omit",
         signal: expect.any(AbortSignal),
       }),
     )
@@ -377,14 +378,24 @@ describe("SupportCommunityPopover", () => {
     expect(createTab).toHaveBeenLastCalledWith(getDocsCommunityUrl("en"), true)
   })
 
-  it("provides bundled invitations on the first offline open", async () => {
+  it("shows only the community page entry on the first offline open without bundled invitations", async () => {
     const user = userEvent.setup()
     fetchMock.mockRejectedValue(new Error("offline"))
     renderPopover("community", "Open Community")
     await user.click(screen.getByRole("button", { name: "Open Community" }))
-    const telegram = await screen.findByRole("button", { name: "Telegram" })
-    expect(screen.queryByRole("status")).not.toBeInTheDocument()
-    await user.click(telegram)
-    expect(createTab).toHaveBeenLastCalledWith("https://t.me/qixing_chat", true)
+    expect(
+      await screen.findByRole("button", {
+        name: "ui:feedback.openCommunityPage",
+      }),
+    ).toBeVisible()
+    expect(
+      screen.queryByRole("button", { name: "Telegram" }),
+    ).not.toBeInTheDocument()
+    expect(createTab).not.toHaveBeenCalled()
+
+    await user.click(
+      screen.getByRole("button", { name: "ui:feedback.openCommunityPage" }),
+    )
+    expect(createTab).toHaveBeenLastCalledWith(getDocsCommunityUrl("en"), true)
   })
 })

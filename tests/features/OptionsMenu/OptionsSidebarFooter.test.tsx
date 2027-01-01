@@ -57,9 +57,10 @@ describe("OptionsSidebarFooter", () => {
     expect(docsBtn).toBeInTheDocument()
     expect(sponsorBtn).toBeInTheDocument()
     expect(communityBtn).toBeInTheDocument()
+    expect(communityBtn).toHaveClass("ml-auto")
 
     // Star icon is outline (not filled)
-    const starIcon = screen.getByTestId("sidebar-footer-star-icon")
+    const starIcon = githubBtn.querySelector("svg")
     expect(starIcon).toBeInTheDocument()
     expect(starIcon).not.toHaveClass("fill-star")
   })
@@ -83,11 +84,11 @@ describe("OptionsSidebarFooter", () => {
     ).not.toBeInTheDocument()
 
     // Star icon is filled gold
-    const starIcon = screen.getByTestId("sidebar-footer-star-icon")
+    const githubBtn = screen.getByTestId("sidebar-footer-github")
+    const starIcon = githubBtn.querySelector("svg")
     expect(starIcon).toBeInTheDocument()
     expect(starIcon).toHaveClass("fill-star")
 
-    const githubBtn = screen.getByTestId("sidebar-footer-github")
     fireEvent.click(githubBtn)
 
     expect(createTab).toHaveBeenCalledWith(REPO_URL, true)
@@ -121,7 +122,8 @@ describe("OptionsSidebarFooter", () => {
     render(<OptionsSidebarFooter isCollapsed={true} />)
 
     const footer = screen.getByTestId("options-sidebar-footer")
-    expect(footer).toHaveClass("flex-col")
+    expect(footer).toHaveClass("items-center")
+    expect(footer).not.toHaveClass("flex-col")
 
     const githubBtn = screen.getByTestId("sidebar-footer-github")
     const docsBtn = screen.getByTestId("sidebar-footer-docs")
@@ -132,6 +134,7 @@ describe("OptionsSidebarFooter", () => {
     expect(docsBtn).toHaveAttribute("aria-label")
     expect(sponsorBtn).toHaveAttribute("aria-label")
     expect(communityBtn).toHaveAttribute("aria-label")
+    expect(communityBtn).not.toHaveClass("ml-auto")
 
     // Clicking docs in collapsed mode opens documentation
     fireEvent.click(docsBtn)

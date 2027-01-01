@@ -526,13 +526,13 @@ describe("taskNotificationService", () => {
           success: 2,
           failed: 1,
         },
-        title: "My API Box 测试通知",
+        title: "StationWarden 测试通知",
         message: "同步完成 2/4",
       }),
     ).resolves.toBe(true)
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.day.app/device-key/All%20API%20Hub%20%E6%B5%8B%E8%AF%95%E9%80%9A%E7%9F%A5/%E5%90%8C%E6%AD%A5%E5%AE%8C%E6%88%90%202%2F4%20total%204%20success%202%20failed%201%20skipped%200?group=webdavAutoSync&status=partial_success&total=4&success=2&failed=1&skipped=",
+      "https://api.day.app/device-key/StationWarden%20%E6%B5%8B%E8%AF%95%E9%80%9A%E7%9F%A5/%E5%90%8C%E6%AD%A5%E5%AE%8C%E6%88%90%202%2F4%20total%204%20success%202%20failed%201%20skipped%200?group=webdavAutoSync&status=partial_success&total=4&success=2&failed=1&skipped=",
       expect.objectContaining({
         method: "POST",
         body: expect.stringContaining('"status":"partial_success"'),
@@ -561,13 +561,13 @@ describe("taskNotificationService", () => {
       notifyTaskResult({
         task: TASK_NOTIFICATION_TASKS.AutoCheckin,
         status: TASK_NOTIFICATION_STATUSES.Success,
-        title: "My API Box test",
+        title: "StationWarden test",
         message: "Webhook template",
       }),
     ).resolves.toBe(true)
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.day.app/device-key/All%20API%20Hub%20test/Webhook%20template%20and%20success",
+      "https://api.day.app/device-key/StationWarden%20test/Webhook%20template%20and%20success",
       expect.objectContaining({
         method: "POST",
       }),

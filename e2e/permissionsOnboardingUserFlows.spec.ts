@@ -64,7 +64,7 @@ test("lets first-use users defer recommended permissions and continue into overv
   )
   await expect(dialog).toBeVisible()
   await expect(
-    page.getByRole("heading", { name: "Welcome to My API Box" }),
+    page.getByRole("heading", { name: "Welcome to StationWarden" }),
   ).toBeVisible()
   await expect(dialog.getByText("Choose optional permissions")).toBeVisible()
   await expect(

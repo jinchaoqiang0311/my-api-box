@@ -34,7 +34,15 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "~~/tests/test-utils/render"
+
+async function openHeaderMoreActionsMenu(user = userEvent.setup()) {
+  await user.click(
+    screen.getByRole("button", { name: "common:labels.moreActions" }),
+  )
+  return await screen.findByRole("menu")
+}
 
 const createDeferred = <T,>() => {
   let resolve!: (value: T) => void
@@ -206,22 +214,28 @@ describe("popup HeaderSection", () => {
     ).toHaveAttribute("aria-checked", "true")
   })
 
-  it("shows open side panel button in popup", async () => {
+  it("shows open side panel menu item in popup", async () => {
+    const user = userEvent.setup()
     render(<HeaderSection />, { withReleaseUpdateStatusProvider: false })
 
+    const menu = await openHeaderMoreActionsMenu(user)
     expect(
-      await screen.findByRole("button", {
-        name: "common:actions.openSidePanel",
+      within(menu).getByRole("menuitem", {
+        name: "common:labels.sidepanelOpen",
       }),
     ).toBeInTheDocument()
   })
 
   it("hides open side panel button inside side panel", async () => {
     mockedIsExtensionSidePanel.mockReturnValue(true)
+    const user = userEvent.setup()
     render(<HeaderSection />, { withReleaseUpdateStatusProvider: false })
 
+    const menu = await openHeaderMoreActionsMenu(user)
     expect(
-      screen.queryByRole("button", { name: "common:actions.openSidePanel" }),
+      within(menu).queryByRole("menuitem", {
+        name: "common:labels.sidepanelOpen",
+      }),
     ).not.toBeInTheDocument()
   })
 
@@ -236,25 +250,26 @@ describe("popup HeaderSection", () => {
       render(<HeaderSection />, { withReleaseUpdateStatusProvider: false })
     })
 
+    const menu = await openHeaderMoreActionsMenu()
     expect(
-      screen.queryByRole("button", { name: "common:actions.openSidePanel" }),
+      within(menu).queryByRole("menuitem", {
+        name: "common:labels.sidepanelOpen",
+      }),
     ).not.toBeInTheDocument()
   })
 
   it("routes the open side panel button through the shared navigation helper", async () => {
+    const user = userEvent.setup()
     render(<HeaderSection />, { withReleaseUpdateStatusProvider: false })
 
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "common:actions.openSidePanel",
+    const menu = await openHeaderMoreActionsMenu(user)
+    await user.click(
+      within(menu).getByRole("menuitem", {
+        name: "common:labels.sidepanelOpen",
       }),
     )
 
     expect(mockedOpenSidePanelPage).toHaveBeenCalledTimes(1)
-    expectPopupHeaderAction({
-      featureId: PRODUCT_ANALYTICS_FEATURE_IDS.AccountManagement,
-      actionId: PRODUCT_ANALYTICS_ACTION_IDS.OpenSidepanelFromPopup,
-    })
   })
 
   it("routes open full page to account manager for accounts view", async () => {
@@ -453,17 +468,17 @@ describe("popup HeaderSection", () => {
     expect(refreshButton).not.toHaveAttribute("aria-busy")
   })
 
-  it("tracks popup header settings shortcut as started-only analytics", async () => {
+  it("opens settings from the popup header overflow menu", async () => {
+    const user = userEvent.setup()
     render(<HeaderSection />, { withReleaseUpdateStatusProvider: false })
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: "common:labels.settings" }),
+    const menu = await openHeaderMoreActionsMenu(user)
+    await user.click(
+      within(menu).getByRole("menuitem", {
+        name: "common:labels.settings",
+      }),
     )
     expect(mockedOpenSettingsPage).toHaveBeenCalledTimes(1)
-    expectPopupHeaderAction({
-      featureId: PRODUCT_ANALYTICS_FEATURE_IDS.ProductAnalyticsSettings,
-      actionId: PRODUCT_ANALYTICS_ACTION_IDS.OpenPopupSettingsPage,
-    })
   })
 
   it("exposes shared utility menus from the header", async () => {

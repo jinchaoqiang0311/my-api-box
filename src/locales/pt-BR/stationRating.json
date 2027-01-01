@@ -1,0 +1,17 @@
+{
+  "relayLensSection": {
+    "download": {
+      "button": "Baixar",
+      "description": "Instale a extensão RelayLens para ver as avaliações dos sites enquanto navega.",
+      "linkPending": "O link de download chegará em breve.",
+      "title": "Baixar RelayLens"
+    },
+    "linkPending": "O link do RelayLens chegará em breve.",
+    "site": {
+      "button": "Abrir RelayLens",
+      "description": "Veja avaliações e comentários da comunidade para estações de relay.",
+      "title": "Avaliações de sites do RelayLens"
+    },
+    "title": "Avaliações de sites"
+  }
+}

@@ -8,17 +8,17 @@ import {
 describe("classifyAllApiHubRepoPageUrl", () => {
   it("classifies the repository root page", () => {
     expect(
-      classifyAllApiHubRepoPageUrl("https://github.com/qixing-jk/all-api-hub"),
+      classifyAllApiHubRepoPageUrl("https://github.com/jinchaoqiang0311/my-api-box"),
     ).toBe(ALL_API_HUB_REPO_PAGE_KINDS.Root)
     expect(
-      classifyAllApiHubRepoPageUrl("https://github.com/qixing-jk/all-api-hub/"),
+      classifyAllApiHubRepoPageUrl("https://github.com/jinchaoqiang0311/my-api-box/"),
     ).toBe(ALL_API_HUB_REPO_PAGE_KINDS.Root)
   })
 
   it("classifies repository subpages separately from the root", () => {
     expect(
       classifyAllApiHubRepoPageUrl(
-        "https://github.com/qixing-jk/all-api-hub/issues/1495",
+        "https://github.com/jinchaoqiang0311/my-api-box/issues/1495",
       ),
     ).toBe(ALL_API_HUB_REPO_PAGE_KINDS.Subpage)
   })
@@ -32,11 +32,11 @@ describe("classifyAllApiHubRepoPageUrl", () => {
     ).toBeNull()
     expect(
       classifyAllApiHubRepoPageUrl(
-        "https://github.com/qixing-jk/all-api-hub-fork",
+        "https://github.com/jinchaoqiang0311/my-api-box-fork",
       ),
     ).toBeNull()
     expect(
-      classifyAllApiHubRepoPageUrl("https://example.com/qixing-jk/all-api-hub"),
+      classifyAllApiHubRepoPageUrl("https://example.com/jinchaoqiang0311/my-api-box"),
     ).toBeNull()
   })
 
