@@ -27,6 +27,7 @@ import {
   getServiceWorker,
   holdExtensionWindowNavigation,
 } from "~~/e2e/utils/extensionState"
+import { getExtensionServiceWorker } from "~~/e2e/utils/extension"
 import { waitForExtensionRoot } from "~~/e2e/utils/lazyLoading"
 import { captureVisualViews } from "~~/e2e/utils/visualCapture"
 
@@ -550,7 +551,11 @@ test("password login uses an isolated window when private access is allowed and 
         async () => {
           if (previousWorkerClosed) return true
           try {
-            const currentWorker = await getServiceWorker(context)
+            // Keep each probe short: the default 25s worker lookup can
+            // outlive the outer poll timeout while the extension reloads.
+            const currentWorker = await getExtensionServiceWorker(context, {
+              timeoutMs: 1_500,
+            })
             const allowedNow = await currentWorker.evaluate(() => {
               const api = (globalThis as any).chrome
               if (!api?.extension?.isAllowedIncognitoAccess) return null
@@ -566,6 +571,7 @@ test("password login uses an isolated window when private access is allowed and 
         {
           message:
             "permission change reloads the extension or updates its worker",
+          timeout: 30_000,
         },
       )
       .toBe(true)

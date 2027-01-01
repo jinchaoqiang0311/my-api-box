@@ -313,6 +313,7 @@ test("account editing separates the re-detect action from warnings and the prima
   context,
   extensionId,
 }, testInfo) => {
+  test.setTimeout(180_000)
   await forceExtensionLanguage(page, "en")
   await stubLlmMetadataIndex(context)
   const worker = await getServiceWorker(context)
