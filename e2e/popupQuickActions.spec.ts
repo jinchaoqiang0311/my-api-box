@@ -20,6 +20,8 @@ type ExtensionTabSnapshot = {
   url?: string
 }
 
+const INITIAL_OPTIONS_URL_STORAGE_KEY = "__aah_e2e_initial_options_url__"
+
 async function openHeaderOverflowMenu(page: Page) {
   await page
     .locator("header")
@@ -258,13 +260,27 @@ test("preserves run-now routing when opening auto check-in from the popup", asyn
   await page.goto(`chrome-extension://${extensionId}/${POPUP_PAGE_PATH}`)
   await waitForExtensionRoot(page)
 
+  // The auto check-in page consumes `runNow` and immediately strips it from
+  // the URL with history.replaceState, so a URL poll can miss the query
+  // string. Record the initial document URL before page scripts run instead.
+  await context.addInitScript((storageKey) => {
+    try {
+      if (
+        window.location.protocol === "chrome-extension:" &&
+        window.location.pathname.endsWith("/options.html") &&
+        !window.sessionStorage.getItem(storageKey)
+      ) {
+        window.sessionStorage.setItem(storageKey, window.location.href)
+      }
+    } catch {
+      // Ignore storage failures while recording the initial URL.
+    }
+  }, INITIAL_OPTIONS_URL_STORAGE_KEY)
+
   const targetPagePromise = waitForExtensionPage(context, {
     extensionId,
     path: "options.html",
     hash: "#autoCheckin",
-    searchParams: {
-      runNow: "true",
-    },
   })
 
   const actionsMenu = await openActionOverflowMenu(page)
@@ -276,5 +292,13 @@ test("preserves run-now routing when opening auto check-in from the popup", asyn
   installExtensionPageGuards(targetPage)
   await waitForExtensionRoot(targetPage)
 
+  const initialOptionsUrl = await targetPage.evaluate(
+    (storageKey) => window.sessionStorage.getItem(storageKey),
+    INITIAL_OPTIONS_URL_STORAGE_KEY,
+  )
+  expect(initialOptionsUrl).not.toBeNull()
+  const parsedInitialUrl = new URL(initialOptionsUrl!)
+  expect(parsedInitialUrl.hash).toBe("#autoCheckin")
+  expect(parsedInitialUrl.searchParams.get("runNow")).toBe("true")
   expect(new URL(targetPage.url()).hash).toBe("#autoCheckin")
 })

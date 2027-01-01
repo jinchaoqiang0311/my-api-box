@@ -81,13 +81,16 @@ async function expectBrowserTabOpened(
 ) {
   await expect
     .poll(async () => {
-      return await serviceWorker.evaluate(async (targetUrl) => {
+      return await serviceWorker.evaluate(async () => {
         const chromeApi = (globalThis as any).chrome
         const tabs = await chromeApi.tabs.query({})
-        return tabs.some((tab: { url?: string }) => tab.url === targetUrl)
-      }, url)
+        return tabs.map(
+          (tab: { url?: string; pendingUrl?: string }) =>
+            tab.url || tab.pendingUrl || "",
+        )
+      })
     })
-    .toBe(true)
+    .toContain(url)
 }
 
 function getBookmarkRow(page: Page, name: string) {

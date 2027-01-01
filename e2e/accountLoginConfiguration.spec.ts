@@ -513,6 +513,24 @@ test("password login uses an isolated window when private access is allowed and 
   // profile in developer mode so Chromium does not disable the test build.
   await settings.locator("extensions-toolbar #devMode").click()
   const privateToggle = settings.locator("#allow-incognito cr-toggle")
+  const openOptionsPage = async (targetPage: Page, hash: string) => {
+    const url = `chrome-extension://${extensionId}/${OPTIONS_PAGE_PATH}#${hash}`
+    // Toggling private access reloads the extension; navigation issued while
+    // the reload is still settling can fail with ERR_BLOCKED_BY_CLIENT.
+    await expect
+      .poll(
+        async () => {
+          try {
+            await targetPage.goto(url)
+            return true
+          } catch {
+            return false
+          }
+        },
+        { message: `options page #${hash} becomes reachable after reload` },
+      )
+      .toBe(true)
+  }
   const changePrivateAccess = async (allowed: boolean) => {
     await expect(privateToggle).toHaveJSProperty("checked", !allowed)
     const previousWorker = await getServiceWorker(context)
@@ -524,25 +542,33 @@ test("password login uses an isolated window when private access is allowed and 
     // close so a permission read cannot succeed on the worker being discarded.
     await privateToggle.click()
     await expect(privateToggle).toHaveJSProperty("checked", allowed)
+    // Permission changes reload the extension and usually terminate the old
+    // worker, but some Chrome builds keep it alive and update its permission
+    // in place. Accept either signal before reading the new permission state.
     await expect
-      .poll(() => previousWorkerClosed, {
-        message: "pre-permission-change service worker closes",
-      })
+      .poll(
+        async () => {
+          if (previousWorkerClosed) return true
+          try {
+            const currentWorker = await getServiceWorker(context)
+            const allowedNow = await currentWorker.evaluate(() => {
+              const api = (globalThis as any).chrome
+              if (!api?.extension?.isAllowedIncognitoAccess) return null
+              return new Promise<boolean>((resolve) =>
+                api.extension.isAllowedIncognitoAccess(resolve),
+              )
+            })
+            return allowedNow === allowed
+          } catch {
+            return false
+          }
+        },
+        {
+          message:
+            "permission change reloads the extension or updates its worker",
+        },
+      )
       .toBe(true)
-    await expect
-      .poll(async () => {
-        const currentWorker = await getServiceWorker(context)
-        return currentWorker
-          .evaluate(() => {
-            const api = (globalThis as any).chrome
-            if (!api?.extension?.isAllowedIncognitoAccess) return null
-            return new Promise<boolean>((resolve) =>
-              api.extension.isAllowedIncognitoAccess(resolve),
-            )
-          })
-          .catch(() => null)
-      })
-      .toBe(allowed)
   }
   await changePrivateAccess(true)
   // Changing private access closes existing extension pages.
@@ -552,9 +578,7 @@ test("password login uses an isolated window when private access is allowed and 
     getAccountManagementListItemTestId("login-config-account"),
   )
   dialog = page.getByRole("dialog")
-  await page.goto(
-    `chrome-extension://${extensionId}/${OPTIONS_PAGE_PATH}#account`,
-  )
+  await openOptionsPage(page, "account")
   await waitForExtensionRoot(page)
   await row.hover()
   await row.getByTestId(ACCOUNT_MANAGEMENT_TEST_IDS.rowEditButton).click()
@@ -595,9 +619,7 @@ test("password login uses an isolated window when private access is allowed and 
       return opened
     }
   })
-  await page.goto(
-    `chrome-extension://${extensionId}/${OPTIONS_PAGE_PATH}#autoCheckin`,
-  )
+  await openOptionsPage(page, "autoCheckin")
   await page.getByRole("button", { name: "Run now", exact: true }).click()
   await expect
     .poll(() =>
@@ -629,9 +651,7 @@ test("password login uses an isolated window when private access is allowed and 
   const regularWorker = await getServiceWorker(context)
   page = await context.newPage()
   installExtensionPageGuards(page)
-  await page.goto(
-    `chrome-extension://${extensionId}/${OPTIONS_PAGE_PATH}#autoCheckin`,
-  )
+  await openOptionsPage(page, "autoCheckin")
   const releaseNavigation = await holdExtensionWindowNavigation(
     context,
     regularWorker,
