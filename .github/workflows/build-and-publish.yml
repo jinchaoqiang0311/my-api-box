@@ -337,6 +337,9 @@ jobs:
           SAFARI_PROJECT_DIR: ${{ runner.temp }}/my-api-box-safari-project
           SAFARI_APP_NAME: ${{ vars.SAFARI_APP_NAME || 'My API Box' }}
           SAFARI_BUNDLE_IDENTIFIER: ${{ vars.SAFARI_BUNDLE_IDENTIFIER || 'io.github.jinchaoqiang0311.myapibox' }}
+          # The Safari job checks out the release ref, so pin the asset names
+          # here instead of relying on the script defaults of that commit.
+          SAFARI_RELEASE_BASENAME: my-api-box-${{ needs.build.outputs.package_version }}
 
       - name: Upload Safari release assets
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' }}
