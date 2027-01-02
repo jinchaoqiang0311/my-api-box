@@ -3,7 +3,7 @@
   "displayName": "StationWarden - AI 中转站账号与计费守卫",
   "private": true,
   "type": "module",
-  "version": "1.2.0",
+  "version": "1.1.0",
   "packageManager": "pnpm@12.6.0",
   "description": "AI 中转站账号与计费守卫：统一管理账号、余额、模型与密钥，并验真站点完整性与实际计费。",
   "engines": {
