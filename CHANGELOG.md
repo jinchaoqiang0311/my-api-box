@@ -1,5 +1,40 @@
 # Changelog
 
+## [1.2.0](https://github.com/jinchaoqiang0311/my-api-box/compare/v1.1.0...v1.2.0) (2027-01-02)
+
+
+### Features
+
+* **brand:** centralize StationWarden brand identity ([e5874eb](https://github.com/jinchaoqiang0311/my-api-box/commit/e5874eba91a0426d24911cb1668a34fba648ac00))
+* **probe:** port RelayLens billing formula — cache-aware, tiered_expr, median groups ([d75b6ff](https://github.com/jinchaoqiang0311/my-api-box/commit/d75b6ffe5787b2f0ff76bef1a28a74ef48e3cb72))
+* **probe:** read the applied group ratio from the site's consumption log ([cf99c77](https://github.com/jinchaoqiang0311/my-api-box/commit/cf99c77c0a925bb0fe9ee6bea2a78830fd940196))
+* **probe:** resolve auto-group billing ratios from enable_groups ([b9f01cb](https://github.com/jinchaoqiang0311/my-api-box/commit/b9f01cb408e2a8dc1a838709e9cbc2c1a6711506))
+* **probe:** skip verdict for New API custom billing modes (tiered_expr, token_expr) ([56b7d42](https://github.com/jinchaoqiang0311/my-api-box/commit/56b7d42b51121fe7c9d1cfc5f7f381688ac45fab))
+* **store:** add StationWarden icon set and store screenshots ([e9af446](https://github.com/jinchaoqiang0311/my-api-box/commit/e9af44684bddef61f13d836603a4688110cde212))
+
+
+### Bug Fixes
+
+* **analytics:** make product analytics opt-in by default ([ba0bf6e](https://github.com/jinchaoqiang0311/my-api-box/commit/ba0bf6ede4d635a45e9bdc668a545b748a52b38f))
+* **brand:** rename newly minted RixAPI admin keys to StationWarden ([b28d2c7](https://github.com/jinchaoqiang0311/my-api-box/commit/b28d2c74d200a541d4c7c5e0d991478343d213fc))
+* **ci:** relax brittle wrapped-row alignment and add release-please token fallback ([b69cf77](https://github.com/jinchaoqiang0311/my-api-box/commit/b69cf77b4afdba3697885aa7781966eb59ded7c5))
+* **ci:** repair rebrand test drift, stale fixtures and Playwright runners ([faa9532](https://github.com/jinchaoqiang0311/my-api-box/commit/faa95323772a0f3e89fa5ee35bf3eb7b03c916d0))
+* **docs:** point homepage QR image to the bundled WebP asset ([35000ee](https://github.com/jinchaoqiang0311/my-api-box/commit/35000ee5c33b39b3b1e2f01c6544fd63c4f9e943))
+* **docs:** use StationWarden as the Chinese privacy page title ([dde46dd](https://github.com/jinchaoqiang0311/my-api-box/commit/dde46dd048d620580f17d70c16b83c824ddc6b42))
+* **privacy:** clarify opt-in analytics and correct docs base path ([18ca1b0](https://github.com/jinchaoqiang0311/my-api-box/commit/18ca1b0d74d165b8aa28e1b0cbc9cf0032aa4641))
+* **probe:** correct billing calculation and tolerate non-standard New API pricing ([bd48018](https://github.com/jinchaoqiang0311/my-api-box/commit/bd48018f0548c2d17141d99816106ffce1870bb4))
+* **probe:** detect New API v5+ custom billing modes (tiered_expr, token_expr) ([eeb3626](https://github.com/jinchaoqiang0311/my-api-box/commit/eeb36260da9ba6620d232aec2de42f7256db3cd0))
+* **probe:** preserve extreme mismatch direction (under vs over) ([14372f6](https://github.com/jinchaoqiang0311/my-api-box/commit/14372f6989bdf05090659ffeb41a9061cfe6f41c))
+* **probe:** stop guessing group ratio from channel maps and back-solve it ([959b4b2](https://github.com/jinchaoqiang0311/my-api-box/commit/959b4b2dcd080e602639952893b0bdb5c75451ad))
+* **probe:** tighten billing tolerance to quota rounding and expose group-ratio provenance ([26e90d2](https://github.com/jinchaoqiang0311/my-api-box/commit/26e90d24e76bd1d7b9fc03262a7069cff0c6743b))
+* **probe:** use New API official quota_per_unit in expected billing formula ([4735d20](https://github.com/jinchaoqiang0311/my-api-box/commit/4735d202131fc335edf3b2e45aadb274fc193f15))
+
+
+### Performance Improvements
+
+* **build:** convert bundled partner icons and wechat image to WebP ([6f96aca](https://github.com/jinchaoqiang0311/my-api-box/commit/6f96aca5c2025e0e33764deee92e1eead72b1360))
+* **build:** default sponsor icon to WebP for consistency ([3f86f58](https://github.com/jinchaoqiang0311/my-api-box/commit/3f86f58ef898876972abf8b0399f688b0dfbe50c))
+
 ## [4.6.0](https://github.com/qixing-jk/all-api-hub/compare/v4.5.0...v4.6.0) (2026-10-20)
 
 
