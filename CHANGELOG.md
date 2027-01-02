@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.1](https://github.com/jinchaoqiang0311/my-api-box/compare/v1.2.0...v1.2.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **release:** pin the Safari asset basename in build-and-publish ([f368fe8](https://github.com/jinchaoqiang0311/my-api-box/commit/f368fe80b160813934af040bb67076cc1836af0b))
+* **release:** restore the 1.2.0 version and changelog entry ([4079e39](https://github.com/jinchaoqiang0311/my-api-box/commit/4079e39172030363601e04aa197ebe5dd5e18dcc))
+* **release:** use the current brand for Safari release assets ([cb5b931](https://github.com/jinchaoqiang0311/my-api-box/commit/cb5b931aae575fc034d4a385cba3436cba53b520))
+
 ## [1.2.0](https://github.com/jinchaoqiang0311/my-api-box/compare/v1.1.0...v1.2.0) (2027-01-02)
 
 
