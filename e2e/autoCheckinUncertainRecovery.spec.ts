@@ -70,7 +70,6 @@ test("reconciles a persisted uncertain check-in on retry re-entry without a dupl
   page,
 }) => {
   const serviceWorker = await getServiceWorker(context)
-  const today = getLocalDay()
   let statusReadCount = 0
   let mutationPostCount = 0
   const protocolRequestMethods: string[] = []
@@ -153,8 +152,8 @@ test("reconciles a persisted uncertain check-in on retry re-entry without a dupl
     )
     .toBe(false)
 
-  await seedAutoCheckinStatus(serviceWorker, {
-    lastDailyRunDay: today,
+  const buildUncertainStatus = (day: string): AutoCheckinStatus => ({
+    lastDailyRunDay: day,
     lastRunAt: new Date(Date.now() - 60_000).toISOString(),
     lastRunResult: "failed",
     perAccount: {
@@ -195,13 +194,16 @@ test("reconciles a persisted uncertain check-in on retry re-entry without a dupl
       },
     ],
     retryState: {
-      day: today,
+      day,
       pendingAccountIds: [ACCOUNT_ID],
       attemptsByAccount: { [ACCOUNT_ID]: 1 },
     },
     pendingRetry: true,
-    retryAlarmTargetDay: today,
-  } satisfies AutoCheckinStatus)
+    retryAlarmTargetDay: day,
+  })
+
+  let seededDay = getLocalDay()
+  await seedAutoCheckinStatus(serviceWorker, buildUncertainStatus(seededDay))
 
   // The options page is the persisted-state re-entry point: it must render the
   // uncertain result before the background retry alarm is allowed to reconcile.
@@ -215,6 +217,15 @@ test("reconciles a persisted uncertain check-in on retry re-entry without a dupl
   await expect(
     accountRow.getByText("Pending confirmation", { exact: true }),
   ).toBeVisible()
+
+  // Retries are scoped to the local day. If midnight passed while the page was
+  // opening, re-seed for the new day before firing the alarm so the scheduler
+  // does not discard the queue as stale.
+  const currentDay = getLocalDay()
+  if (currentDay !== seededDay) {
+    seededDay = currentDay
+    await seedAutoCheckinStatus(serviceWorker, buildUncertainStatus(seededDay))
+  }
 
   // Scheduling the real MV3 alarm exercises a fresh scheduler boundary. The
   // retry path must read authoritative status first and therefore discover that

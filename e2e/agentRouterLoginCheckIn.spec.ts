@@ -6,11 +6,16 @@ import { STORAGE_KEYS } from "~/services/core/storageKeys"
 import { DEFAULT_PREFERENCES } from "~/services/preferences/preferencesDefaults"
 import { AutoCheckinMessageTypes } from "~/services/runtimeMessaging/messageTypes"
 import { AuthTypeEnum, type AccountStorageConfig } from "~/types"
-import type { AutoCheckinStatus } from "~/types/autoCheckin"
+import {
+  AUTO_CHECKIN_SCHEDULE_MODE,
+  type AutoCheckinStatus,
+} from "~/types/autoCheckin"
+import { formatLocalDayKey } from "~/utils/core/dayKey"
 import { expect, test } from "~~/e2e/fixtures/extensionTest"
 import {
   createStoredAccount,
   forceExtensionLanguage,
+  seedAutoCheckinStatus,
   seedStoredAccounts,
   seedUserPreferences,
   stubLlmMetadataIndex,
@@ -23,6 +28,8 @@ import { atIndex } from "~~/tests/test-utils/indexedAccess"
 
 // Viewport emulation resizes popups too; keep native window sizing observable.
 test.use({ viewport: null })
+
+const AUTO_CHECKIN_DAILY_ALARM_NAME = "autoCheckinDaily"
 
 for (const { matchingIdentity, provider, unattended } of [
   { matchingIdentity: true, provider: "linuxdo", unattended: false },
@@ -177,6 +184,12 @@ for (const { matchingIdentity, provider, unattended } of [
         ...DEFAULT_PREFERENCES.autoCheckin!,
         globalEnabled: true,
         pretriggerDailyOnUiOpen: false,
+        // Keep the schedule valid at any wall-clock time so the background
+        // debug trigger is never rejected as a stale alarm near midnight.
+        windowStart: "00:00",
+        windowEnd: "23:59",
+        scheduleMode: AUTO_CHECKIN_SCHEDULE_MODE.DETERMINISTIC,
+        deterministicTime: "23:58",
       },
     })
     const hasCookiePermission = await worker.evaluate(async () => {
@@ -189,6 +202,30 @@ for (const { matchingIdentity, provider, unattended } of [
       `chrome-extension://${extensionId}/${OPTIONS_PAGE_PATH}#${MENU_ITEM_IDS.AUTO_CHECKIN}`,
     )
     if (unattended) {
+      // The worker plans its startup schedule from the preferences stored when
+      // it booted, which can point `dailyAlarmTargetDay` at tomorrow when the
+      // suite runs near midnight. Wait for that startup write, then pin the
+      // synthetic debug trigger to today and drop the planned alarm so it
+      // cannot race this run.
+      await expect
+        .poll(
+          async () => {
+            const status = await getPlasmoStorageJsonValue<AutoCheckinStatus>(
+              worker,
+              "autoCheckin_status",
+            )
+            return Boolean(status?.nextDailyScheduledAt)
+          },
+          { timeout: 30_000 },
+        )
+        .toBe(true)
+      await seedAutoCheckinStatus(worker, {
+        dailyAlarmTargetDay: formatLocalDayKey(),
+      })
+      await worker.evaluate(async (alarmName) => {
+        const chromeApi = (globalThis as any).chrome
+        await chromeApi.alarms.clear(alarmName)
+      }, AUTO_CHECKIN_DAILY_ALARM_NAME)
       const result = await page.evaluate(
         (type) =>
           chrome.runtime.sendMessage({
