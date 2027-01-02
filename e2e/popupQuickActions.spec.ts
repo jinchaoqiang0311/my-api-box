@@ -20,8 +20,6 @@ type ExtensionTabSnapshot = {
   url?: string
 }
 
-const INITIAL_OPTIONS_URL_STORAGE_KEY = "__aah_e2e_initial_options_url__"
-
 async function openHeaderOverflowMenu(page: Page) {
   await page
     .locator("header")
@@ -254,28 +252,32 @@ test("preserves run-now routing when opening auto check-in from the popup", asyn
   extensionId,
   page,
 }) => {
-  await seedStoredAccounts(await getServiceWorker(context), [
-    createStoredAccount(),
-  ])
+  const serviceWorker = await getServiceWorker(context)
+  await seedStoredAccounts(serviceWorker, [createStoredAccount()])
   await page.goto(`chrome-extension://${extensionId}/${POPUP_PAGE_PATH}`)
   await waitForExtensionRoot(page)
 
   // The auto check-in page consumes `runNow` and immediately strips it from
-  // the URL with history.replaceState, so a URL poll can miss the query
-  // string. Record the initial document URL before page scripts run instead.
-  await context.addInitScript((storageKey) => {
-    try {
-      if (
-        window.location.protocol === "chrome-extension:" &&
-        window.location.pathname.endsWith("/options.html") &&
-        !window.sessionStorage.getItem(storageKey)
-      ) {
-        window.sessionStorage.setItem(storageKey, window.location.href)
+  // the URL with history.replaceState, so a page-side URL poll can miss the
+  // query string. Observe committed tab navigations from the extension worker
+  // instead: Playwright's init script can miss the very first document of a
+  // browser-opened tab under load.
+  await serviceWorker.evaluate(() => {
+    const observation = { urls: [] as string[] }
+    ;(
+      globalThis as typeof globalThis & {
+        checkinOptionsNavigationUrls: typeof observation
       }
-    } catch {
-      // Ignore storage failures while recording the initial URL.
-    }
-  }, INITIAL_OPTIONS_URL_STORAGE_KEY)
+    ).checkinOptionsNavigationUrls = observation
+    chrome.tabs.onUpdated.addListener((_tabId, changeInfo) => {
+      if (
+        typeof changeInfo.url === "string" &&
+        changeInfo.url.includes("/options.html")
+      ) {
+        observation.urls.push(changeInfo.url)
+      }
+    })
+  })
 
   const targetPagePromise = waitForExtensionPage(context, {
     extensionId,
@@ -292,11 +294,19 @@ test("preserves run-now routing when opening auto check-in from the popup", asyn
   installExtensionPageGuards(targetPage)
   await waitForExtensionRoot(targetPage)
 
-  const initialOptionsUrl = await targetPage.evaluate(
-    (storageKey) => window.sessionStorage.getItem(storageKey),
-    INITIAL_OPTIONS_URL_STORAGE_KEY,
+  const navigationUrls = await serviceWorker.evaluate(() => {
+    return (
+      (
+        globalThis as typeof globalThis & {
+          checkinOptionsNavigationUrls?: { urls: string[] }
+        }
+      ).checkinOptionsNavigationUrls?.urls ?? []
+    )
+  })
+  const initialOptionsUrl = navigationUrls.find(
+    (url) => new URL(url).searchParams.get("runNow") === "true",
   )
-  expect(initialOptionsUrl).not.toBeNull()
+  expect(initialOptionsUrl).toBeDefined()
   const parsedInitialUrl = new URL(initialOptionsUrl!)
   expect(parsedInitialUrl.hash).toBe("#autoCheckin")
   expect(parsedInitialUrl.searchParams.get("runNow")).toBe("true")
